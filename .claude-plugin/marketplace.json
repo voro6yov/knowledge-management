@@ -1,0 +1,20 @@
+{
+  "name": "knowledge-management",
+  "owner": {
+    "name": "Valentin Vorobyov",
+    "email": "voro6yov.valentin@gmail.com"
+  },
+  "version": "0.1.0",
+  "plugins": [
+    {
+      "name": "adr-log",
+      "source": "./plugins/adr-log",
+      "description": "Guides creation of ADRs through the advice process"
+    },
+    {
+      "name": "wiki-scaffold",
+      "source": "./plugins/wiki-scaffold",
+      "description": "Bootstrap an LLM-maintained knowledge base via a prism-driven interview, then scaffold its schema and operating skills"
+    }
+  ]
+}
