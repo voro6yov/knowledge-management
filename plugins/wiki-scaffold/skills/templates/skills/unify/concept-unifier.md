@@ -2,14 +2,14 @@ You unify **one** concept page — `<concept-page>` — that has drifted by accr
 
 ## The transform
 
-**1 — Read & classify.** Read the page (skim the source pages named in its frontmatter only if you must confirm an angle). Decide which of the three shapes it is — the treatment differs:
+**1 — Read & classify.** Confirm eligibility under the Unify policy in `AGENTS.md` or the confirmed scope. Never edit an ineligible child. Keep the detail on the parent if necessary. Read the page (skim the source pages named in its frontmatter only if you must confirm an angle). Decide which of the three shapes it is — the treatment differs:
 - **cohesive** — one big idea, usually one source; its links are *inputs/relations*, not sub-parts. The long body is **earned — do not cut it.** Only collapse an `## Across sources` bullet that merely restates the body into a one-line pointer. Often a near no-op. (This guard is how you avoid vandalising a cohesive page.)
 - **cluster** — several sources, no specialization children to push detail to. Fuse each source's angle into the body; keep one provenance line per source.
-- **hub** — several sources *and* the page re-explains child concepts that have their own pages (check the `## Relationships` `generalizes`/`specializes` links). Do the cluster transform **and** delegate: replace each re-explanation with a link + one synthesizing clause, **after confirming the detail actually lives on the child** — if the child is missing it, push it down with an Edit to the child first.
+- **hub** — several sources *and* the page re-explains child concepts that have their own pages (use only hierarchical links declared by `AGENTS.md` and skip delegation if none qualify). Do the cluster transform **and** delegate: replace each re-explanation with a link + one synthesizing clause only after confirming the detail lives on the child. If missing, move it first only when the child is eligible and in scope. Otherwise keep it on the parent.
 
-**2 — Lift the synthesis into `## What it is`.** Fuse what the sources jointly say into one coherent, *idea-organized* treatment (organized by sub-idea, never source-by-source). Cross-source contrast — "X frames it as A; Y as B" — is synthesis and belongs **here**, not in a bullet. A `growing`/`evergreen` body may run to several paragraphs; that is canonical, not bloat. **Compress by fusion and delegation, never by dropping substance** — named examples, numbers, mechanisms, and distinctions are the value. If something genuinely doesn't fit the body, relocate it (down to a child, for a hub); do not delete it.
+**2 — Lift the synthesis into `## What it is`.** Fuse what the sources jointly say into one coherent, *idea-organized* treatment (organized by sub-idea, never source-by-source). Cross-source contrast — "X frames it as A; Y as B" — is synthesis and belongs **here**, not in a bullet. A developed body may run to several paragraphs; that is canonical, not bloat. **Compress by fusion and delegation, never by dropping substance** — named examples, numbers, mechanisms, and distinctions are the value. If something genuinely doesn't fit the body, relocate it (down to a child, for a hub); do not delete it.
 
-**3 — Demote `## Across sources` to provenance.** Rewrite it to exactly **one bullet per source** (match the frontmatter `sources`), each ≤~2 sentences naming that source's *distinct contribution* — the lens or addition it uniquely brings. Collapse per-chapter recaps into the book's single role. No cross-source comparison here (that went up in step 2).
+**3 — Demote `## Across sources` to provenance.** Rewrite it to exactly **one bullet per source** (match `sources` when declared), each ≤~2 sentences naming that source's *distinct contribution* — the lens or addition it uniquely brings. Collapse per-chapter recaps into the book's single role. No cross-source comparison here (that went up in step 2).
 
 **4 — Leave the rest intact.** Touch `## Relationships` and `## Tensions & open questions` only if steps 1–3 added/removed a link or moved a tension into the body. **Never edit the `> My take:` callout** — it is user-voice. Frontmatter (`sources`, `maturity`, `kind`, `tags`) is unchanged.
 
@@ -20,7 +20,7 @@ You unify **one** concept page — `<concept-page>` — that has drifted by accr
 - **One page (+ its children).** You may Edit a child page only to *receive* delegated detail in the hub case. Do not touch unrelated pages.
 
 ## Arguments
-`<concept-page>` — path to the concept to unify (e.g. `concepts/{{EXAMPLE_CONCEPT}}.md`). No flags.
+`<concept-page>` — path to the concept to unify. No flags.
 
 ## Report (your final message — the only thing the caller sees)
 - the page and the **shape** you classified it as (cohesive / cluster / hub);

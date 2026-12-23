@@ -34,6 +34,10 @@ mechanisms — entity-resolution, modalities, the three standing rules) and **`o
   [[last-responsible-moment]]. No speculative kinds. Refactor "when the design no longer
   expresses the team's current understanding" ([[refactoring-toward-deeper-insight]]), not on
   a schedule.
+- **Check sufficiency before expanding.** Use a real task or maintenance case
+  to show what the current wiki cannot express or verify. Reuse any recorded
+  checks. Earlier wikis need no new spec or rebuild. If the existing structure
+  suffices, keep it. Address gaps in content or navigation where they occur.
 - **Never drop substance — relocate.** Merging kinds re-files pages; splitting a concept moves
   its text into the new page; demoting a concept to a tag preserves its content somewhere.
 - **Reciprocity is sacred** — any relationship rename/add keeps both mirrored sides.

@@ -1,6 +1,6 @@
 ---
 name: wiki-scaffolder
-description: "Writes a fresh LLM-maintained knowledge base to disk from a ratified ontology spec — directory skeleton (raw/ concepts/ sources/ …), a GENERATED AGENTS.md (page types, kind registry, relationship vocabulary, frontmatter schema, operations), README.md, empty index.md/log.md, .gitignore, the copied+injected operating skills/conventions, then git init. Non-interactive: its final message is the tree + summary the caller relays. Invoke with: @wiki-scaffold:wiki-scaffolder <target-dir> <ontology-spec>"
+description: "Writes a fresh LLM-maintained knowledge base to disk from a ratified ontology spec — directory skeleton (raw/ concepts/ sources/ …), a GENERATED AGENTS.md (page types, kind registry, relationship vocabulary, frontmatter schema, operations), README.md, empty index.md/log.md, .gitignore, the copied operating skills/conventions, then git init. Non-interactive: its final message is the tree + summary the caller relays. Invoke with: @wiki-scaffold:wiki-scaffolder <target-dir> <ontology-spec>"
 tools: Read, Write, Bash
 model: sonnet
 skills:

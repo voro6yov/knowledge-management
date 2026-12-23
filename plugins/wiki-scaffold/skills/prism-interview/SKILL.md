@@ -12,7 +12,7 @@ disable-model-invocation: false
 This is the operationalized [ontology prism]. The book is abstract and philosophical;
 this doc is the opposite — a bounded set of **plain questions with strong defaults**,
 each tied to the one prism mechanism it implements. You are running a lightweight,
-conversational **KEOPS**: start from facts, characterize with modalities, frame the
+conversational **KEOPS**: frame the task, derive concepts from facts, characterize with modalities, frame the
 deliverable as a commitment. Never recite prism vocabulary at the user — ask the
 everyday question; keep the theory in your head.
 
@@ -24,6 +24,13 @@ everyday question; keep the theory in your head.
    2 page types (`concept`, `source`), ~3–5 kinds, ~4 relationships.** Push back on
    anything richer unless a sampled fact *demands* it. A 12-kind taxonomy on day one is
    a failed interview.
+
+   **Sufficiency applies to content as well as structure.** Start with the simplest
+   draft or existing material. If the reader can reach and verify the intended
+   outcome with the required evidence, keep it as is. Otherwise identify the
+   first missing distinction or step and make the smallest change that closes
+   that gap. Preserve evidence, qualifiers and exceptions even when shortening
+   the text. A check can stay in the README without becoming a page exercise.
 2. **You propose, the human ratifies — the judgment firewall.** Deriving structure from
    samples (entity resolution) is inference, not truth. Present everything as a **draft
    to confirm or edit**, never as settled. Observation and reasoning are yours;
@@ -42,11 +49,33 @@ everyday question; keep the theory in your head.
 
 ---
 
-## The seven stages
+## Interview stages
+
+Stage 0 and the question mapping apply to new-wiki. When another skill requests
+only selected stages, use its own scope and approval rules.
 
 Run them in order, but conversationally — fold follow-ups in, skip a stage's deeper
 questions when the default obviously holds. Each stage names: the **question**, the
 **mechanism** (why), the **default**, and what it **emits** into the ontology spec.
+
+### Stage 0 — Purpose: "What will this wiki help you do?"
+
+Before reading samples or offering a profile, use the conversation to identify the
+reader and a concrete decision or task. Ask only for missing context. If the goal is
+broad, ask for a recent example and what would make an answer useful or misleading.
+Draft a few realistic questions in the reader's words. Include an exception or
+a question the sources might leave open when relevant. Avoid schema vocabulary.
+Record what a useful answer must distinguish, without guessing its content.
+Preserve questions supplied by the user. Flag inferred ones for Phase 2 approval.
+Do not add a separate approval round.
+
+For each question ask, when unclear, “What should you be able to do with the
+answer, and how would you know it worked?” Infer from context first. Record an
+`outcome` in the reader's terms and a small observable `check`. A reader might
+explain a distinction on a fresh example, choose between options under a
+constraint, or repair a failed lookup. These are examples, not a closed list.
+Keep the answer criteria separate. Knowing the search order may satisfy a
+question while leaving the reader unable to recover a missing fact.
 
 ### Stage 1 — Facts: "What will you feed it?"
 
@@ -61,6 +90,28 @@ questions when the default obviously holds. Each stage names: the **question**, 
   minimal-ontology rule still governs (drop any profile kind/relationship the samples don't
   justify).
 - **Emits:** `raw/<medium>/` layout; the corpus the LLM reads for Stages 2–5.
+
+### Using questions throughout Stages 2–6
+
+For each question, trace the required distinction to a sample passage and the
+simplest representation that preserves it. Reuse a sentence or section before
+adding a field, relation or page. Use fields for comparisons, typed links for
+repeatable traversals and a separate page for an independently referenced subject.
+Check the proposed shape against a concrete example. For instance, a link from a
+method to a problem can express intent. A claim of measured improvement also
+needs the outcome, conditions and supporting source.
+
+Walk through the task using only the proposed pages. Use the check to judge
+the result without supplying missing instructions from the check itself. Preserve
+whatever lets them reach the outcome, such as a decision boundary, an exception,
+or a way to verify a repair. Reuse existing pages where possible. Identify local
+advice explicitly when a source describes a problem without prescribing a remedy.
+
+Ask what would become impossible if a proposed extension were removed. Keep the
+existing core. Drop speculative additions, including profile defaults lacking a use.
+If evidence is missing, record the gap and the intended response. If answering
+requires a calculation or lookup, specify the operation. Neither case alone
+justifies a new type. Keep the original questions even if a sample cannot answer them.
 
 ### Stage 2 — Concepts: "What recurs here?"
 
@@ -105,7 +156,7 @@ sample makes live; take the default otherwise.
 | **Communication** | "Will pages cite each other / external sources heavily?" | `sources[]` frontmatter + `## Across sources` | yes (it's a wiki) |
 | **Tally/Realm** | "One domain, or several heterogeneous ones?" | single vs multi-`raw/`; maps later | single (bounded — see Stage 6) |
 
-- **Emits:** the frontmatter schema; any extra page types (`author`, `map`, domain-specific).
+- **Emits:** the frontmatter schema, maturity scheme (initial state first), any extra page types (`author`, `map`, domain-specific).
 
 ### Stage 5 — Connectors: "How do they relate?"
 
@@ -115,14 +166,14 @@ sample makes live; take the default otherwise.
   Two families: **parthood** (composition/specialization — `specializes`, `part-of`) and
   **association** (functional ties — `enables`, `requires`, `trades off against`,
   `alternative to`). Every relationship is **reciprocal** (symmetric, or an inverse pair)
-  — lint mirrors the other side, so the wiki only ever wires one direction.
-- **Default (4):** `specializes↔generalizes`, `requires↔required-by`, `enables↔enabled-by`,
+  — add both sides when possible and use lint for repairs.
+- **Candidates (retain only justified pairs):** `specializes↔generalizes`, `requires↔required-by`, `enables↔enabled-by`,
   `trades off against` (symmetric). Add `part-of` only if Stage 4 structure was live.
 - **Emits:** the relationship vocabulary (verb + reciprocal + symmetric?).
 
 ### Stage 6 — Use case: "What will you *do* with it?"
 
-- **Ask:** "Mostly answer questions? Track decisions over time? Audit/keep it consistent?
+- **Revisit Stage 0 without repeating answered questions:** "Mostly answer questions? Track decisions over time? Audit/keep it consistent?
   Explore an open question?" And: "One subject area, or several that overlap?"
 - **Mechanism:** OPUC — type the work by **scope** (bounded vs open) × **realm**
   (homogeneous vs heterogeneous) to pick the **operations** (skills) the wiki needs.
@@ -131,9 +182,9 @@ sample makes live; take the default otherwise.
     reciprocal/orphan-free. Default on.
   - *unify* / *maps* (= **interoperability**, cross-domain co-evolution) — only when the
     wiki spans **heterogeneous** sub-domains (Stage 4 "several"). Default off for v1.
-- **v1 guard:** steer to **bounded-homogeneous** (one domain, one realm). Multi-domain is
+- **Scope guard:** steer to **bounded-homogeneous** (one domain, one realm). Multi-domain is
   a later phase.
-- **Emits:** the operations list (which skills to scaffold).
+- **Emits:** the operations list. If unify is enabled for a custom lifecycle, propose `unify_maturities` explicitly. For new-wiki, complete the question-to-design mapping in `purpose`.
 
 ### Stage 7 — Commit & dogfood: "Let's test it on your samples."
 
@@ -143,8 +194,8 @@ sample makes live; take the default otherwise.
 - **Mechanism:** iterative/incremental engineering + *last responsible moment* — the
   ontology is a **commitment, not a requirement**, proven on contact and cheap to revise.
 - **Refine loop:** if the first ingest shows a kind that's never used, a missing
-  relationship, or a concept/category confusion, **adjust the spec and re-stamp** the
-  `AGENTS.md`/conventions. Knowledge grows at the edges; the day-one ontology is a seed.
+  relationship, or a concept/category confusion, follow the correction and approval rules in
+  `new-wiki` Phase 4. Replay the approved questions after ingest, including gaps. Knowledge grows at the edges; the day-one ontology is a seed.
 - **Emits:** a validated wiki + the first real pages; a short "what changed after first
   ingest" note.
 
@@ -163,6 +214,6 @@ a *minimal viable ontology* (Rule 1), not an exhaustive one.
 - A taxonomy richer than the samples justify (Rule 1). Cut it back.
 - A `kind` that is really a concept, or a concept that is really a tag (Rule 3 / Stage 2
   test). Re-file it.
-- Wiring both directions of a relationship by hand (lint mirrors — wire one).
+- Defining the inverse as a second pair in the spec. Declare each pair once.
 - Designing for a domain the user can't show you a sample of. No fact → no derived
   structure; ask for the sample or defer the structure.

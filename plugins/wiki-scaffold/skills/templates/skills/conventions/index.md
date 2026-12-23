@@ -40,5 +40,5 @@ Every theme named `<theme>` resolves to the **folder** `<theme>/` sibling to thi
 ## Provenance & maintenance
 
 - These docs are the operational source of truth for authoring and linting wiki pages.
-- When you discover a new authoring rule or a `/lint` false positive, update the relevant theme doc here — not the `/ingest` or `/lint` procedure. Keep examples concrete and grounded in real pages in this KB (e.g. `concepts/{{EXAMPLE_CONCEPT}}.md`).
+- When you discover a new authoring rule or a `/lint` false positive, update the relevant theme doc here — not the `/ingest` or `/lint` procedure. Keep examples concrete and grounded in real pages in this KB when available.
 - The catalog is **open**: add a theme by creating `<theme>/index.md` and a catalog row. Adding a concept `kind` is documented in [kinds/](kinds/) and registered in `AGENTS.md`.

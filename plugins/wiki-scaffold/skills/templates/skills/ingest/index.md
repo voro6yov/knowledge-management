@@ -12,7 +12,7 @@ Input: the source to ingest — a path under `raw/`, an attached/pasted excerpt,
 
 Either way, **Phase 2 (Apply) is the only phase that writes wiki pages** — planning is analysis, not writing. Persisting the raw input under `raw/` is always allowed (it's the source cache, not the graph).
 
-Before planning, load the `conventions` skill — `concept/`, `source/`, `relationships/`, `kinds/`, and `author/`/`map/` as needed.
+Read `AGENTS.md` for declared fields, maturity rules, enabled page types and the verb-to-mirror mapping. Only plan author pages when enabled. Before planning, load the `conventions` skill — `concept/`, `source/`, `relationships/`, `kinds/`, and `author/`/`map/` as needed.
 
 ## Phase 1 — Plan (read-only for the wiki)
 
@@ -20,11 +20,11 @@ Before planning, load the `conventions` skill — `concept/`, `source/`, `relati
 2. **Identify the source** and check `sources/` for it. For a **book**, the folder is `raw/books/<slug>/`; read its `_meta.md` for title/authors/year/tags (`conventions/raw-books/`), and use `<slug>` as the `sources/<slug>.md` page name. For a book ingested chapter-by-chapter, the page is created on the first chapter and **updated** on later ones (`conventions/source/` → incremental ingestion).
 3. **Idempotency check.** Read the source page's `## Coverage` and the `log.md` ingest entries for this source. If this chapter/section looks already ingested, **say so and ask whether to re-run** before planning anything else.
 4. **Resolve against the existing graph — match before you mint.** Search `concepts/`, and for each idea in the chapter decide whether it is:
-   - an **existing concept** (same idea, possibly under a different name — e.g. a chapter term that's a synonym of existing `[[{{EXAMPLE_CONCEPT}}]]`) → plan an UPDATE or a new relationship, **not** a new page;
+   - an **existing concept** (including synonyms) → plan an UPDATE or a new relationship, **not** a new page;
    - a **genuinely new** concept → plan a CREATE;
    - a **near-synonym you're unsure about** → do **not** silently create; list it under Open questions for me to decide.
    Prefer enriching or relating an existing concept over minting a near-duplicate — duplicate near-synonyms are the main way this KB rots.
-5. **Build the diff.** Decide: source CREATE/UPDATE (+ how `## Coverage` advances); authors CREATE/UPDATE/none; concepts to create (kind + one-line def + its relationships); concepts to update (the specific angle this chapter adds — planned as a **fold-up into `## What it is`**, not a new `## Across sources` bullet; + any maturity bump); relationships to wire (with reciprocal target); new kinds proposed (with rationale); contradictions/tensions.
+5. **Build the diff.** Decide: source CREATE/UPDATE (+ how `## Coverage` advances); authors CREATE/UPDATE/none; concepts to create (kind + one-line def + its relationships); concepts to update (the specific angle this chapter adds — planned as a **fold-up into `## What it is`**, not a new `## Across sources` bullet; + any schema-authorized state change); relationships to wire (with reciprocal target); new kinds proposed (with rationale); contradictions/tensions.
 6. **Scope guard.** If the chapter yields more than ~15 concepts, it's probably too big to review well — say so and offer to split it (e.g. by section) rather than dumping a giant plan.
 7. **Gate on the mode.**
    - **`--review`:** present the plan in the numbered format below, then **STOP**. Touch no wiki file. Invite me to reply `apply`, or to amend by item id (e.g. "drop C3, recategorize C7 as principle, skip A1").
@@ -41,12 +41,12 @@ Concepts to create
 C1   <name> (<kind>) — <one-line definition>
        rels: <verb> [[x]], <verb> [[y]]
 Concepts to update
-C2   <name> — <what this chapter adds>   [maturity: seedling→growing]
+C2   <name> — <what this chapter adds>   [maturity: <current>→<permitted state>]
        new rels: <verb> [[z]]
 
 Relationships to wire   (→ directed, ↔ symmetric; reciprocal mirror added on apply)
-R1   [[a]] —enables→ [[b]]
-R2   [[c]] ↔ trades off against ↔ [[d]]
+R1   [[a]] —<registered directed verb>→ [[b]]
+R2   [[c]] ↔ <registered symmetric verb> ↔ [[d]]
 
 K1   new kind: <kind> — <why>                                  (omit if none)
 X1   tension: <claim> vs [[existing]] → record on [[existing]] (omit if none)
@@ -61,7 +61,7 @@ If the chapter adds nothing new, say so plainly ("ch.4 adds no new concepts — 
 In `--review` mode, apply only after I approve; by default, apply directly using the plan from Phase 1. Treat the plan (with my edits folded in, if I reviewed) as the contract. **Re-read the source from `raw/`** so you work from the saved copy, not remembered context. Then, per the `conventions`:
 
 1. **Source page** — create, or update its `## Filed into` and `## Coverage`.
-2. **Concepts** — create/update each; set `kind` + `maturity`. When **updating** an existing concept, fold this chapter's angle into the synthesized `## What it is` body and keep `## Across sources` to one thin provenance line per source — do **not** append a per-chapter bullet (`conventions/concept/` → *Synthesis in the body, provenance in `## Across sources`*). Wire each relationship and add its reciprocal mirror **on the other page if that page exists**. If the target isn't created yet, leave the one-directional link as a TODO for `/lint` (per `conventions/relationships/`).
+2. **Concepts** — create/update each; use the registered kind and initial maturity for new pages, preserving existing states unless the schema permits a transition. When **updating** an existing concept, fold this chapter's angle into the synthesized `## What it is` body and keep `## Across sources` to one thin provenance line per source — do **not** append a per-chapter bullet (`conventions/concept/` → *Synthesis in the body, provenance in `## Across sources`*). Wire each relationship and add its reciprocal mirror **on the other page if that page exists**. If the target isn't created yet, leave the one-directional link as a pending mirror to report (per `conventions/relationships/`).
 3. **Authors** — create/update if planned.
 4. **Bookkeeping** — update `index.md`; append a **terse two-line entry** to `log.md`: the heading `## [YYYY-MM-DD] ingest | <title> — ch.N`, then **one** plain line — the chapter's topic + bare counts (`+N concepts[, M updated][, K rels][, new kind: X]`; add a short clause only for something notable like a resolved TODO). **No `[[wikilinks]]` and no per-concept/relationship lists in the log** — refs live in `index.md` and the concept pages; the log is a lean audit trail, not a content dump. (`index.md` is where the full wikilinked detail goes.)
 5. **Report** what was actually written: created vs updated counts, relationships wired (and any TODO mirrors left for `/lint`), kinds added, contradictions recorded. Then remind me to `git add -A && git commit && git push`.

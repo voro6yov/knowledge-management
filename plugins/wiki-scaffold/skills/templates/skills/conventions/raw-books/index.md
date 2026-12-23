@@ -21,10 +21,12 @@ user-invocable: false
 
 - **Rule:** Each book folder contains `_meta.md` (the underscore marks it as metadata, **never** ingested as a chapter). It uses plain `Key: Value` lines:
 
+  Map only fields declared for sources in `AGENTS.md`. Raw metadata requirements apply to `_meta.md` alone.
+
   | Key | Required | Maps to on `sources/<slug>.md` |
   |---|---|---|
   | `Title:` | yes | `title` |
-  | `Authors:` | yes (comma-separated) | `authors` list + one `[[author]]` page each |
+  | `Authors:` | yes (comma-separated) | `authors` list (author pages only if enabled) |
   | `Year:` | optional | `year` |
   | `SKILLS:` | optional | `tags` (normalize to kebab) |
   | `Description:` | optional (prose, may span lines) | *informs* the Thesis — synthesize, don't copy |

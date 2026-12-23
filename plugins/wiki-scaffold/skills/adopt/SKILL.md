@@ -40,12 +40,14 @@ Sample broadly; for a large vault read a representative spread and **say what yo
 Run `prism-interview` Stages 2–6 **seeded from the survey** (not blank): propose the
 `page_types`, `kinds` (from existing tags/folders/patterns via [[entity-resolution]]),
 `relationships` (from existing link patterns), and `frontmatter` that **best fit what is already
-there** — the least-surprising schema, not an aspirational one. `seed_concepts: []` (content
-already exists). Present the `ontology-spec` and **STOP for approval** (judgment firewall).
+there** — the least-surprising schema, not an aspirational one. Use `spec_version: "1"` for this survey without a purpose interview.
+Set `seed_concepts: []` and `examples: []`. If unify is enabled, include eligible
+states in the proposal. Present the `ontology-spec` and **STOP for approval** (judgment firewall).
 
 ## Phase 3 — Scaffold additively
 
-Generate `AGENTS.md` from the ratified spec and apply the `templates` copy procedure — like
+Run the schema renderer in `../ontology-spec/SKILL.md` before writing.
+Generate `AGENTS.md` using its output and apply the `templates` copy procedure — like
 `../../workflows/wiki-scaffolder.md` Steps 3–5 — but in **additive** mode:
 - create `.agents/skills/`, Claude links and import, optional Claude agent, `AGENTS.md`, `README.md`, and
   `index.md`/`log.md` **only if absent**;

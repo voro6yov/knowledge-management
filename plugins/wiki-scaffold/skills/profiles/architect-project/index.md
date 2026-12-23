@@ -14,6 +14,7 @@ page_types:
   - {name: concept, location: concepts/<kebab>.md, role: a component / characteristic / decision / risk}
   - {name: source,  location: sources/<kebab>.md,  role: an ADR / meeting / doc it was filed from}
   - {name: author,  location: authors/<kebab>.md,  role: a person or team}
+  - {name: map, location: maps/<domain>.md, role: a curated navigation page}
 kinds:
   - {name: component,      when: a deployable or logical part of the system}
   - {name: characteristic, when: an -ility the architecture must exhibit}
@@ -29,7 +30,9 @@ frontmatter:
   concept: [type, kind, tags, sources, maturity]
   source:  [type, medium, title, date, tags]
   author:  [type, tags, sources]
+  map:     [type, tags]
 maturity_scheme: [proposed, accepted, superseded]
+unify_maturities: [accepted]
 operations: [ingest, query, lint, unify]
 naming: kebab-slug
 seed_concepts: []

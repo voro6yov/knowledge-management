@@ -1,6 +1,6 @@
 ---
 name: templates
-description: Copy, rename and fill the operating skills and agent templates for a new wiki. Internal scaffolding reference.
+description: Copy and rename the operating skills and agent templates for a new wiki. Internal scaffolding reference.
 user-invocable: false
 disable-model-invocation: true
 ---
@@ -10,7 +10,7 @@ disable-model-invocation: true
 **Type:** Reference / resource group (the `spec-core:modules` pattern).
 
 This skill registers one catalog entry; the real content is the **payload** in sibling
-folders — operating skills and agents that are **copied verbatim (then slot-filled) into a
+folders — operating skills and agents that are **copied verbatim into a
 scaffolded wiki**, never loaded as this plugin's own skills. They are the
 *foundational ontology* layer: the domain-agnostic mechanism shared by every wiki this
 plugin mints (the per-wiki domain ontology lives in the generated `AGENTS.md`).
@@ -65,29 +65,20 @@ registers them. They become `SKILL.md` on copy (see rename rule).
 3. **Rename entry files** `index.md → SKILL.md` for exactly these top-level skill dirs:
    `ingest/`, `query/`, `lint/`, `unify/`, `conventions/`. Theme files
    (`conventions/<theme>/index.md`) **stay `index.md`** — that is already their target name.
-4. **Substitute slots** (below) across every copied file.
+4. **Check** that copied files contain no unresolved double-brace placeholders.
+   The payload reads schema values from `AGENTS.md` at runtime. No sample page
+   is needed, including when both examples and seed concepts are empty.
 
-5. **Connect both clients** after filling slots. From the plugin root (two levels above <templates_dir>) run
+5. **Connect both clients** after verification. From the plugin root (two levels above <templates_dir>) run
    `python3 scripts/wiki_layout.py link "<wiki>"` with the absolute target path.
    This creates the import and relative Claude skill links. Stop on errors.
-   Never run link on an existing wiki. Check the result with
+   Only link newly created scaffolding, including a clean adopt target that passed the additive guard. Never relink an existing wiki. Check the result with
    `python3 scripts/wiki_layout.py inspect "<wiki>"` before committing.
 
-## Slot registry
+## Schema ownership
 
-Minimal by design — most payload text is verbatim mechanism, and the per-wiki kind registry
-+ relationship vocabulary live in the generated `AGENTS.md` that the copied skills already
-reference ("from the registry — see AGENTS.md"). Only four slots:
-
-| Slot | Filled from (ontology spec) | Replaces |
-| --- | --- | --- |
-| `{{WIKI_NAME}}` | `wiki_name` | the KB's name in prose |
-| `{{ONE_LINER}}` | `one_liner` | the "what this KB is" line |
-| `{{DOMAIN}}` | `one_liner` (noun phrase) | "software architecture & engineering" |
-| `{{EXAMPLE_CONCEPT}}` | `examples[0]` (else `seed_concepts[0].name`) | the worked-example page name (was `microservices.md`) |
-
-After substitution there must be **no `{{…}}` left**; the scaffolder greps for residual
-slots and aborts if any remain.
+Keep schema lists in the generated wiki's `AGENTS.md`. Copy operating instructions
+unchanged. Worked examples belong to real pages selected by the approved spec.
 
 ## Divergence policy
 

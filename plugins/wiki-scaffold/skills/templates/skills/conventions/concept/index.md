@@ -14,28 +14,19 @@ user-invocable: false
 
 ### One idea per page, kebab-case filename
 
-- **Rule:** Each concept page is one idea — a single concept of one `kind` (from the registry in `AGENTS.md`). Filename is the kebab-case concept name (`{{EXAMPLE_CONCEPT}}.md`). If a page starts covering two ideas, split it and link the halves.
+- **Rule:** Each concept page is one idea — a single concept of one `kind` (from the registry in `AGENTS.md`). Filename is the kebab-case concept name. If a page starts covering two ideas, split it and link the halves.
 - **Lint:** flag a concept page whose body clearly describes two distinct ideas (two unrelated `## What it is` paragraphs) — propose a split.
 
 ### Frontmatter
 
-- **Rule:** Required keys: `type: concept`, `kind` (from the registry — see [kinds/](../kinds/)), `tags []`, `sources []` (the `[[source]]` pages it was filed from), `maturity` (`seedling|growing|evergreen`).
-- **Shape:**
-  ```yaml
-  ---
-  type: concept
-  kind: <kind>
-  tags: [<topic>, <topic>]
-  sources: ["[[<source-slug>]]"]
-  maturity: growing
-  ---
-  ```
-- **Example:** `concepts/{{EXAMPLE_CONCEPT}}.md`.
-- **Lint:** flag a missing `kind` or `maturity`; flag a `sources` entry pointing at a nonexistent source page.
+Use the concept keys in `AGENTS.md`. Select a registered kind and initialize
+maturity from its Maturity section. If declared, keep `sources` synchronized
+with the source links in Across sources. Lint missing declared fields, invalid
+states and unresolved source links.
 
 ### Canonical section order
 
-- **Rule:** Sections, in this order: `# <Name>` + a one-sentence plain-language definition; `## What it is` (the synthesized core — 2–4 sentences for a seedling, growing into a fuller *idea-organized* treatment as sources accrue; source-voice; **all** cross-source synthesis lives here); `## Relationships` (typed, reciprocal — see [relationships/](../relationships/)); `## Across sources` (**thin provenance** — one bullet per source, each its distinct angle in ≤2 sentences; never a per-chapter ledger or a home for synthesis); `## Tensions & open questions`; a closing `> My take:` callout. Omit `## Tensions` only if there genuinely are none; never omit `## Relationships` or `## Across sources`.
+- **Rule:** Sections, in this order: `# <Name>` + a one-sentence plain-language definition; `## What it is` (the synthesized core — 2–4 sentences for a new page, expanding into a fuller *idea-organized* treatment as sources accrue; source-voice; **all** cross-source synthesis lives here); `## Relationships` (typed, reciprocal — see [relationships/](../relationships/)); `## Across sources` (**thin provenance** — one bullet per source, each its distinct angle in ≤2 sentences; never a per-chapter ledger or a home for synthesis); `## Tensions & open questions`; an optional owner-supplied `> My take:` callout. Omit `## Tensions` only if there genuinely are none; never omit `## Relationships` or `## Across sources`.
 - **Shape:**
   ```markdown
   # <Concept>
@@ -45,7 +36,7 @@ user-invocable: false
   <2–4 sentences, neutral>
 
   ## Relationships
-  - trades off against :: [[...]]
+  <registered verb> :: [[target]]
 
   ## Across sources
   - [[source]] — <angle>
@@ -55,7 +46,6 @@ user-invocable: false
 
   > My take: <opinion>
   ```
-- **Example:** `concepts/{{EXAMPLE_CONCEPT}}.md` follows this exactly.
 - **Lint:** flag a concept missing `## Relationships` or `## Across sources`; treat the `> My take:` callout as canonical (do not flag it as informal).
 
 ### Voice separation
@@ -65,11 +55,11 @@ user-invocable: false
 
 ### Synthesis in the body, provenance in `## Across sources`
 
-- **Rule:** As a concept gains sources, the synthesis of what they jointly say belongs in **`## What it is`** — which may grow past the seedling's 2–4 sentences into a fuller, *idea-organized* treatment (organized by sub-idea, **never** source-by-source). **`## Across sources` stays thin provenance**: one bullet per source (matching the frontmatter `sources`), each naming that source's distinct contribution in ≤2 sentences. It is **not** a per-chapter ledger, and cross-source comparison ("X frames it as A, Y as B") is *synthesis* — it lives in the body, not in a bullet. Three page shapes scale this, and unification compresses by **fusion and delegation, never by dropping substance** (relocate named examples, numbers, and distinctions — up into the body, or down into a child — don't delete them):
+- **Rule:** As a concept gains sources, the synthesis of what they jointly say belongs in **`## What it is`** — which may grow past the initial 2–4 sentences into a fuller, *idea-organized* treatment (organized by sub-idea, **never** source-by-source). **`## Across sources` stays thin provenance**: one bullet per source (matching `sources` when declared), each naming that source's distinct contribution in ≤2 sentences. It is **not** a per-chapter ledger, and cross-source comparison ("X frames it as A, Y as B") is *synthesis* — it lives in the body, not in a bullet. Three page shapes scale this, and unification compresses by **fusion and delegation, never by dropping substance** (relocate named examples, numbers, and distinctions — up into the body, or down into a child — don't delete them):
   - **cohesive** — one big idea, usually one source; its links are inputs/relations, not sub-parts. The long body is **earned** — don't cut it; `## Across sources` is a one-line pointer.
   - **cluster** — several sources, no specialization children; fuse their angles into the body, keep one provenance line per source.
   - **hub** — several sources *and* it re-explains child concepts that have their own pages; additionally **delegate** that detail to the child (link + one synthesizing clause), after confirming the detail lives there.
-- **Lint:** flag an `## Across sources` bullet that runs to a paragraph, recaps a source chapter-by-chapter, or carries cross-source comparison — that's accretion drift; the repair is to lift the synthesis into `## What it is` and reduce the bullet to provenance. Flag `#bullets > #sources` (per-chapter ledger). Do **not** flag a long `## What it is` on a `growing`/`evergreen` page — a fuller synthesized body is canonical. This repair is exactly what `/unify` and the `concept-unifier` agent perform.
+- **Lint:** flag an `## Across sources` bullet that runs to a paragraph, recaps a source chapter-by-chapter, or carries cross-source comparison — that's accretion drift; the repair is to lift the synthesis into `## What it is` and reduce the bullet to provenance. When `sources` is declared, flag `#bullets > #sources` (per-chapter ledger). Do **not** flag a long `## What it is` on a developed page — a fuller synthesized body is canonical. This repair is exactly what `/unify` and the `concept-unifier` agent perform.
 
 ### Granularity: explode, don't summarize
 
@@ -78,12 +68,9 @@ user-invocable: false
 
 ### Maturity lifecycle
 
-- **Rule:** `seedling` = just captured, usually one source, thin body. `growing` = the concept has accreted real substance. `evergreen` = stable, well-linked, you'd defend it. Maturity tracks **how developed a page is, not its source count** — there are two paths to `growing`:
-  - **source-accretion** (the automatic path): bump during `/ingest` when a concept gains its 2nd+ source or a fuller relationship set.
-  - **development** (an editorial path): a *single-source* page may be `growing` when it has grown into a substantial, well-wired page on its own — a fuller `## What it is`, several wired relationships, and meaningful inbound links (a hub like `{{EXAMPLE_CONCEPT}}`, referenced by many neighbours, qualifies even with a concise body). This is a curator's judgment call, not something `/ingest` triggers.
-
-  Promotion past `growing` to `evergreen` is always the editorial "you'd defend it" call — never automatic, regardless of source count.
-- **Lint:** surface `seedling` pages untouched across many ingests (stalled) — *and*, separately, dense single-source seedlings (high inbound + several edges + a developed body) as **development-promotion candidates**. Do **not** flag a single-source `growing`/`evergreen` page as over-promoted on source count alone (maturity is development, not a source tally); only flag a high-maturity page that is genuinely thin and sparsely linked (a real over-promotion).
+Apply the initial value, transition rules and review guidance in `AGENTS.md`.
+Preserve a valid current state unless a declared transition applies. Report
+unknown values for review instead of silently resetting them.
 
 ## Pitfalls
 

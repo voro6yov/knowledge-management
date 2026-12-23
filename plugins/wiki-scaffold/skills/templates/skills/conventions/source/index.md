@@ -8,37 +8,30 @@ user-invocable: false
 
 **Applies to:** `sources/<kebab>.md`
 
-> A source page records **where knowledge came from**, not the knowledge itself. The ideas belong on concept pages; the source page is a thin anchor — provenance, a one-paragraph thesis, and your verdict. If a source page is getting long, you're filing content in the wrong place.
+> A source page records **where knowledge came from**, not the knowledge itself. The ideas belong on concept pages; the source page is a thin anchor — provenance, a one-paragraph thesis, and any owner-supplied verdict. If a source page is getting long, you're filing content in the wrong place.
 
 ## Conventions
 
 ### Filename matches the raw source slug
 
 - **Rule:** A source page's slug matches its raw counterpart. For a **book**, that's the `raw/books/<book-slug>/` folder name (e.g. `sources/<book-slug>.md`), per [raw-books/](../raw-books/). For a single-file source (article/paper), use the kebab short title. Don't author-prefix. If two sources genuinely collide, disambiguate with a trailing `-<year>`.
-- **Lint:** flag a `medium: book` source whose slug has no matching `raw/books/` folder.
+- **Lint:** flag a known book source whose slug has no matching `raw/books/` folder.
 
 ### Frontmatter
 
-- **Rule:** Required: `type: source`, `medium` (`book|article|talk|paper|doc|experience`), `title`, `authors` (a **list** of `[[author]]` links, or plain strings when no author page exists), `year`, `consumed` (`YYYY-MM`), `rating` (1–5), `tags []`. For books these are derived from the folder's `_meta.md` (see [raw-books/](../raw-books/)).
-- **Shape:**
-  ```yaml
-  ---
-  type: source
-  medium: book
-  title: "<Source Title>"
-  authors: ["[[author-one]]", "[[author-two]]"]
-  year: 2025
-  consumed: 2026-02
-  rating: 5
-  tags: [<topic>]
-  ---
-  ```
-- **Example:** `sources/<book-slug>.md`.
-- **Lint:** flag a missing `medium` or `consumed`; treat plain-string entries in `authors` (no `[[ ]]`) as canonical when no author page exists.
+Read the source entry under Frontmatter in `AGENTS.md`. Create exactly those
+keys, in order. On update preserve existing data and report discrepancies.
+Lint missing declared keys only. Never require an undeclared key.
+
+- For declared fields, use the original metadata or the book's `_meta.md`.
+  Keep publication dates distinct from consumption dates. Use the actual medium.
+- If declared, `authors` is a list. Use plain names unless author pages are enabled.
+- Represent unknown values as `null` unless the schema specifies another policy.
+  Never infer a rating or verdict. Only the owner can supply them.
 
 ### Sections: Thesis / Filed into / My verdict
 
-- **Rule:** `# <Title>`; a bold **Thesis:** of one paragraph capturing the central argument; `## Filed into` listing the `[[concepts]]` this source contributed to; a closing `> My verdict:` callout (rating rationale, who it's for, what to pair it with).
+- **Rule:** `# <Title>`; a bold **Thesis:** of one paragraph capturing the central argument; `## Filed into` listing the `[[concepts]]` this source contributed to; an optional owner-supplied `> My verdict:` callout (rating rationale, who it's for, what to pair it with).
 - **Shape:**
   ```markdown
   # <Title>
@@ -47,7 +40,7 @@ user-invocable: false
   ## Filed into
   [[concept-a]] · [[concept-b]] · [[concept-c]]
 
-  > My verdict: <opinion>
+  > My verdict: <only if supplied by owner>
   ```
 - **Lint:** flag a source with no `## Filed into` links (an un-exploded source — its ideas were never captured). This is the highest-value source-lint finding.
 

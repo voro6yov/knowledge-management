@@ -28,7 +28,7 @@ instead of the GitHub repository name in the marketplace add command.
 
 | Skill | Use |
 | --- | --- |
-| new-wiki | Derive a schema from samples, ratify it and scaffold an empty target |
+| new-wiki | Collect goals and questions, derive a schema from samples, then verify answers after first ingest |
 | adopt | Add a wiki around existing notes without rewriting them |
 | evolve-schema | Review a proposed diff before updating the current schema and pages |
 | wiki-operation | Run a wiki's own ingest, query, lint or unify by path |
@@ -66,7 +66,21 @@ Run `python3 -B -m unittest discover -s tests -v`. To inspect an existing wiki
 without writing to it, run
 `python3 plugins/wiki-scaffold/scripts/wiki_layout.py inspect /path/to/wiki`.
 
-For a manual smoke test, create a wiki from two samples in one client. In the
-other, query it, ingest a sample with --review and review an evolve-schema diff.
+For a manual smoke test, start new-wiki in one client. State a goal and two
+questions before sharing samples.
+Use one question the samples answer and one they leave open. Check that the
+proposal maps each question to a reader outcome, an observable check and
+a design choice or gap. After approval and first
+ingest, verify the wiki README preserves both questions and cites actual pages
+for the answer. Check the unsupported premise against the samples. A correct
+refusal must not create a new fact in the wiki. Try the approved tasks on
+disposable inputs and verify that task results are separate from answer support.
+
+Check sufficiency with two cases. When an existing page already supports the
+task, verify that its content stays unchanged. When a duplicate check misses
+repeated index entries, verify that only the missing check is added to the
+procedure and that the original task is replayed.
+
+In the other client, query the wiki, ingest a sample with --review and review an evolve-schema diff.
 Switch back and check that both views resolve to the same schema and skills.
 Repeat on a disposable legacy wiki and verify no .agents or AGENTS.md is added.

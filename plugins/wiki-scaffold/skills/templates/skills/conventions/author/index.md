@@ -8,7 +8,7 @@ user-invocable: false
 
 **Applies to:** `authors/<kebab>.md`
 
-> Author pages are **optional** — create one only when tracking a person across multiple sources adds value (a recurring author, intellectual lineage, who-disagrees-with-whom). They are the first thing people stop maintaining; keep them thin.
+> Use this theme only if `AGENTS.md` enables author pages. Author pages are **optional** — create one only when tracking a person across multiple sources adds value (a recurring author, intellectual lineage, who-disagrees-with-whom). They are the first thing people stop maintaining; keep them thin.
 
 ## Conventions
 
@@ -27,7 +27,7 @@ user-invocable: false
 
 ### Sections: Works in this KB
 
-- **Rule:** `# <Full name>`; a one-line description of their focus; `## Works in this KB` listing each `[[source]]` with year and co-authors. Note co-authors inline and leave a `[[ ]]` TODO link for any not yet paged.
+- **Rule:** `# <Full name>`; a one-line description of their focus; `## Works in this KB` listing each `[[source]]` with year and co-authors when known. Note co-authors inline and leave a `[[ ]]` TODO link for any not yet paged.
 - **Shape:**
   ```markdown
   # <Full name>
