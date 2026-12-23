@@ -4,7 +4,7 @@ description: Unify high-maturity concept pages that have accreted source-by-sour
 ---
 # Unify accreted concept pages
 
-`$ARGUMENTS` = optional scope — a concept name (`{{EXAMPLE_CONCEPT}}`), a tag/domain (`teams`), or empty for **all** drifted high-maturity pages.
+Input: optional scope — a concept name (`{{EXAMPLE_CONCEPT}}`), a tag/domain (`teams`), or empty for **all** drifted high-maturity pages.
 
 **Flag — `--review`.** Recommended for unification — these are prose rewrites, not mechanical fixes. If present, strip it out (the remainder is the scope) and present the worklist + per-page diffs for approval; otherwise apply page-by-page with a diff summary.
 
@@ -19,7 +19,7 @@ Scope to `maturity: growing|evergreen` (seedlings are too new to bother). A page
 A bash sweep over `concepts/*.md` computes these (per-source bullet count vs the frontmatter `sources` count; max bullet word-count). Rank by severity (worst single bullet, then total `## Across sources` words). **Exclude nothing on body length alone** — a long `## What it is` is fine; the agent decides cohesive-vs-cluster-vs-hub per page and leaves cohesive pages essentially untouched.
 
 ## 2 — Order & dispatch
-Order the worklist so a **child concept is unified before any hub that delegates to it** (so the hub can safely push detail to an already-finished page). Then invoke **`@concept-unifier <page>` once per page, sequentially** — never in parallel: hub delegation writes into neighbour (child) pages, and concurrent agents would clobber shared neighbours (the same reason `/ingest` drives a book chapter-by-chapter). Each invocation runs in its own fresh context.
+Order the worklist so a **child concept is unified before any hub that delegates to it** (so the hub can safely push detail to an already-finished page). Then run **one fresh context per page, sequentially** — never in parallel: hub delegation writes into neighbour (child) pages, and concurrent agents would clobber shared neighbours (the same reason `/ingest` drives a book chapter-by-chapter). Claude Code uses `@concept-unifier <page>`. In Codex, when authorized, give a fresh worker the wiki root, page and this skill's sibling `concept-unifier.md`. Otherwise provide the ordered worklist and ask the user to run that workflow in a fresh session for each page, waiting for the previous report. Preserve review gates and do not claim pending pages as complete.
 
 ## 3 — Gate & report
 - **`--review`:** present the ranked worklist first and **STOP** for go/no-go; then apply, showing each page's before/after diff.

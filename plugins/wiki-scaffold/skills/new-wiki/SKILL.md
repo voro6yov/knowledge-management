@@ -5,9 +5,11 @@ description: Bootstrap a new LLM-maintained knowledge base via a prism-driven in
 
 # New wiki (prism-driven interview)
 
-`$ARGUMENTS` = optional target directory for the new wiki (default: `./<wiki-name>` once
-the name is known). If `$ARGUMENTS` names an existing non-empty directory, stop and ask
-before touching it — never clobber.
+Read `../../adapters/claude.md` in Claude Code or `../../adapters/codex.md` in Codex,
+relative to this file. Resolve plugin resources from the installed plugin root.
+
+Input: optional target directory for the new wiki (default: `./<wiki-name>` once
+the name is known). If the invocation arguments names an existing non-empty directory, stop. Suggest adopt for notes or evolve-schema for an existing wiki.
 
 You are running a **conversational interview** that derives a new knowledge base's
 representation from the user's own sample inputs, then scaffolds it. This is a lightweight
@@ -27,7 +29,7 @@ rules. Follow it; this skill is just the driver.
 
 ## Phase 1 — Interview (read-only)
 
-Run stages 1–6 of `prism-interview` as a conversation. Use `AskUserQuestion` for the
+Run stages 1–6 of `prism-interview` as a conversation. Use the adapter’s question format for the
 discrete choices (kinds grouping, relationship set, operations) and free prose for the
 open ones (what recurs, what it's for). Keep it tight — fold follow-ups in, take the
 default and move on whenever a sample doesn't force a richer answer. Do **not** write any
@@ -61,11 +63,11 @@ If the user amends, fold the edits in and re-present. Only proceed on explicit a
 
 ## Phase 3 — Scaffold
 
-Hand the ratified ontology spec to the scaffolder agent:
+Run the scaffolder workflow per the adapter:
 
-> `@wiki-scaffold:wiki-scaffolder <target-dir> <ontology-spec>`
+> `wiki-scaffolder <target-dir> <ontology-spec>`
 
-It writes the directory skeleton, the **generated `CLAUDE.md`** (page types, kind registry,
+It writes the directory skeleton, the **generated `AGENTS.md`** (page types, kind registry,
 relationship vocabulary, frontmatter schema, operations), the copied-and-injected operating
 skills + conventions, `README.md`, `index.md`/`log.md`, `.gitignore`, and `git init`. It
 returns a tree + summary. Relay that summary.
@@ -75,15 +77,15 @@ returns a tree + summary. Relay that summary.
 Prove the ontology on contact before declaring done:
 
 1. File the Phase-1 **samples** into the fresh wiki **directly**, per the generated
-   `CLAUDE.md` + conventions. (The copied `/ingest` is not a live command in this session —
+   `AGENTS.md` + conventions. (The copied `/ingest` is not a live command in this session —
    it belongs to the new wiki, which the user runs from inside `<wiki>` afterwards.)
 2. Inspect the result against the spec: a `kind` that never gets used, a missing
    relationship, a concept that should have been a tag (or vice-versa).
-3. If anything drifted, **adjust the spec and re-stamp** the `CLAUDE.md`/conventions, then
+3. If anything drifted, **adjust the spec and re-stamp** the `AGENTS.md`/conventions, then
    re-check. The day-one ontology is a seed — refine it now while it's cheap.
 4. Report: the final shape, what changed after first ingest, and the next steps
    (`cd <wiki> && /ingest <next source>` + `git add -A && git commit`; and
-   `/wiki-scaffold:evolve-schema <wiki>` periodically, to let the ontology grow with the corpus).
+   `evolve-schema <wiki>` periodically, to let the ontology grow with the corpus).
 
 ## Scope (v1)
 

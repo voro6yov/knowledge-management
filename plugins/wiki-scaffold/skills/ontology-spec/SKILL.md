@@ -1,6 +1,6 @@
 ---
 name: ontology-spec
-description: The locked contract between the wiki-scaffold interview and the scaffolder — the YAML "ontology spec" the /wiki-scaffold:new-wiki interview emits and @wiki-scaffold:wiki-scaffolder consumes to write a new wiki. Defines every field, its type, defaults, and the validation invariants a well-formed spec must satisfy. Load when emitting or consuming the hand-off. Reference only.
+description: The locked contract between the wiki-scaffold interview and the scaffolder — the YAML "ontology spec" the new-wiki interview emits and wiki-scaffolder consumes to write a new wiki. Defines every field, its type, defaults, and the validation invariants a well-formed spec must satisfy. Load when emitting or consuming the hand-off. Reference only.
 user-invocable: false
 disable-model-invocation: false
 ---
@@ -9,9 +9,9 @@ disable-model-invocation: false
 
 **Type:** Reference (the single source of truth for the hand-off shape).
 
-- **Produced by** `/wiki-scaffold:new-wiki` — assembled across interview stages 1–6, frozen
+- **Produced by** `new-wiki` — assembled across interview stages 1–6, frozen
   at the Phase-2 ratify gate.
-- **Consumed by** `@wiki-scaffold:wiki-scaffolder` — the contract it writes the wiki from.
+- **Consumed by** `wiki-scaffolder` — the contract it writes the wiki from.
   The scaffolder must not invent fields beyond it or drop any.
 
 It is the prism's *logical realm* for the new wiki, captured declaratively. Keep it **small**
@@ -29,7 +29,7 @@ top-level keys are an error (catch typos early). `spec_version` pins the shape.
 | --- | --- | --- | --- | --- |
 | `spec_version` | string | yes | `"1"` | This document's version. Bump on schema changes. |
 | `wiki_name` | string | yes | — | kebab-case; directory name + title slug. |
-| `one_liner` | string | yes | — | What this wiki is for. Goes in `CLAUDE.md` + `README.md`. |
+| `one_liner` | string | yes | — | What this wiki is for. Goes in `AGENTS.md` + `README.md`. |
 | `raw_media` | list<string> | yes | — | ≥1 kebab tokens (`book`, `article`, `chat-log`, `adr`, `ticket`…). Each → `raw/<medium>/` (manual drop — no fetcher automation). |
 | `page_types` | list<object> | yes | — | Must include `concept` and `source`. See *page_type*. |
 | `kinds` | list<object> | yes | — | The open `kind` registry. **2–5** recommended; the scaffolder warns past 7. See *kind*. |

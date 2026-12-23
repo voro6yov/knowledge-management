@@ -14,7 +14,7 @@ user-invocable: false
 
 ### One idea per page, kebab-case filename
 
-- **Rule:** Each concept page is one idea — a single concept of one `kind` (from the registry in `CLAUDE.md`). Filename is the kebab-case concept name (`{{EXAMPLE_CONCEPT}}.md`). If a page starts covering two ideas, split it and link the halves.
+- **Rule:** Each concept page is one idea — a single concept of one `kind` (from the registry in `AGENTS.md`). Filename is the kebab-case concept name (`{{EXAMPLE_CONCEPT}}.md`). If a page starts covering two ideas, split it and link the halves.
 - **Lint:** flag a concept page whose body clearly describes two distinct ideas (two unrelated `## What it is` paragraphs) — propose a split.
 
 ### Frontmatter

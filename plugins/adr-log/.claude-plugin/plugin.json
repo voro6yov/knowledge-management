@@ -1,7 +1,7 @@
 {
   "name": "adr-log",
-  "description": "Generated ADRs",
-  "version": "0.1.0",
+  "description": "Guide ADR creation through the advice process",
+  "version": "0.2.0",
   "author": {
     "name": "Valentin Vorobyov",
     "email": "voro6yov.valentin@gmail.com",

@@ -2,7 +2,7 @@
 
 **When to use:** a general-purpose wiki of *ideas and how they relate* — reading notes, a
 research thread, a personal knowledge base — where you don't yet have a strong domain shape.
-The thinnest useful ontology; let it grow via `/wiki-scaffold:evolve-schema`.
+The thinnest useful ontology; let it grow via `evolve-schema`.
 
 ```yaml
 spec_version: "1"

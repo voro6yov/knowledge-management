@@ -1,0 +1,32 @@
+{
+  "name": "knowledge-management",
+  "interface": {
+    "displayName": "Knowledge Management"
+  },
+  "plugins": [
+    {
+      "name": "adr-log",
+      "source": {
+        "source": "local",
+        "path": "./plugins/adr-log"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "wiki-scaffold",
+      "source": {
+        "source": "local",
+        "path": "./plugins/wiki-scaffold"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

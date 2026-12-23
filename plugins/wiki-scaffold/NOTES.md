@@ -1,3 +1,5 @@
+> Historical design notes. See [current layout and compatibility](../../README.md#wiki-compatibility) for the shared implementation.
+
 # wiki-scaffold — design notes
 
 Status: **design / first draft** · Date: 2026-06-26 · Name: *provisional (see §9)*
