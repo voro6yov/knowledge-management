@@ -1,6 +1,6 @@
 ---
 name: templates
-description: The portable operating skills and agents that wiki-scaffold copies into a freshly scaffolded wiki's .claude/ — the domain-agnostic core (ingest, query, lint, unify, the conventions umbrella, and the concept-unifier agent) lifted from the reference KB and parameterized with slots the scaffolder fills. Reference/resource group: the scaffolder resolves this skill's directory, copies the payload, renames, and substitutes. Not a user command.
+description: Copy, rename and fill the operating skills and agent templates for a new wiki. Internal scaffolding reference.
 user-invocable: false
 disable-model-invocation: true
 ---
@@ -11,9 +11,9 @@ disable-model-invocation: true
 
 This skill registers one catalog entry; the real content is the **payload** in sibling
 folders — operating skills and agents that are **copied verbatim (then slot-filled) into a
-scaffolded wiki's `.claude/`**, never loaded as this plugin's own skills. They are the
+scaffolded wiki**, never loaded as this plugin's own skills. They are the
 *foundational ontology* layer: the domain-agnostic mechanism shared by every wiki this
-plugin mints (the per-wiki domain ontology lives in the generated `CLAUDE.md`).
+plugin mints (the per-wiki domain ontology lives in the generated `AGENTS.md`).
 
 Provenance: lifted from the reference KB at `~/dev/wiki/knowledge-base/.claude/`. The
 reference copies are software-architecture-specific; these are the **generic** version and
@@ -34,7 +34,7 @@ its own path), then copies from `<templates_dir>/skills` and `<templates_dir>/ag
 │   ├── ingest/index.md          (operating skill)
 │   ├── query/index.md
 │   ├── lint/index.md
-│   ├── unify/index.md
+│   ├── unify/{index.md,concept-unifier.md}
 │   └── conventions/
 │       ├── index.md             (umbrella)
 │       ├── concept/index.md     (themes — copied verbatim)
@@ -59,7 +59,7 @@ registers them. They become `SKILL.md` on copy (see rename rule).
    - `unify` — iff `unify ∈ operations` (and copy the `concept-unifier` agent with it).
    - `conventions/` (umbrella + all themes) — always, **in full** (the umbrella's catalog
      requires every theme folder to resolve; `raw-books/` is harmless if the wiki has no books).
-2. **Copy** the selected `skills/<name>/` dirs → `<wiki>/.claude/skills/<name>/`, and the
+2. **Copy** the selected `skills/<name>/` dirs → `<wiki>/.agents/skills/<name>/`, and the
    selected `agents/*.md` → `<wiki>/.claude/agents/`. The only agent is `concept-unifier`,
    copied iff `unify ∈ operations` (see above); a wiki with no `unify` gets no `agents/`.
 3. **Rename entry files** `index.md → SKILL.md` for exactly these top-level skill dirs:
@@ -67,11 +67,17 @@ registers them. They become `SKILL.md` on copy (see rename rule).
    (`conventions/<theme>/index.md`) **stay `index.md`** — that is already their target name.
 4. **Substitute slots** (below) across every copied file.
 
+5. **Connect both clients** after filling slots. From the plugin root (two levels above <templates_dir>) run
+   `python3 scripts/wiki_layout.py link "<wiki>"` with the absolute target path.
+   This creates the import and relative Claude skill links. Stop on errors.
+   Never run link on an existing wiki. Check the result with
+   `python3 scripts/wiki_layout.py inspect "<wiki>"` before committing.
+
 ## Slot registry
 
 Minimal by design — most payload text is verbatim mechanism, and the per-wiki kind registry
-+ relationship vocabulary live in the generated `CLAUDE.md` that the copied skills already
-reference ("from the registry — see CLAUDE.md"). Only four slots:
++ relationship vocabulary live in the generated `AGENTS.md` that the copied skills already
+reference ("from the registry — see AGENTS.md"). Only four slots:
 
 | Slot | Filled from (ontology spec) | Replaces |
 | --- | --- | --- |

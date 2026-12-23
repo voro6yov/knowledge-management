@@ -1,13 +1,23 @@
 ---
 name: evolve-schema
-description: Refine an existing LLM-maintained wiki's ontology as it grows — the day-N counterpart of new-wiki. Reads the accumulated raw/ + concepts/ + log.md, proposes schema deltas (new/retired kinds, new relationships, splits, concept↔tag/kind reclassification) as a ratifiable diff, and on approval re-stamps CLAUDE.md and migrates the affected pages. Use periodically, or when the kind registry / relationships no longer fit what the wiki has become.
+description: Refine an existing LLM-maintained wiki's ontology as it grows — the day-N counterpart of new-wiki. Reads the accumulated raw/ + concepts/ + log.md, proposes schema deltas (new/retired kinds, new relationships, splits, concept↔tag/kind reclassification) as a ratifiable diff, and on approval updates the active schema and migrates the affected pages. Use periodically, or when the kind registry / relationships no longer fit what the wiki has become.
 ---
 
 # Evolve the wiki's ontology (day-N refinement)
 
-`$ARGUMENTS` = path to an existing scaffolded wiki (default: the current directory). It must
-contain a `CLAUDE.md` and a `concepts/` folder — abort otherwise (this skill *refines* an
-existing ontology, it does not create one; use `/wiki-scaffold:new-wiki` for that).
+Input: path to an existing scaffolded wiki (default: the current directory).
+
+From the installed plugin root (two directories above this file), run
+`python3 scripts/wiki_layout.py inspect "<absolute-wiki-path>"` read-only.
+Use the returned wiki-relative schema and skills paths throughout. Legacy
+wikis keep CLAUDE.md and .claude/skills. Shared wikis use AGENTS.md and
+.agents/skills. Never edit the import, create a second schema or migrate.
+If Python is unavailable, only proceed manually for a legacy wiki with a
+regular, nonempty CLAUDE.md schema (no import), no AGENTS.md entry, and
+local .claude/skills. On detection errors stop and ask which schema is authoritative. Verify
+the schema contains wiki rules and locate concepts/ or the declared mapping.
+Abort if missing. Include the exact schema path in the proposed diff and
+recheck detection before applying. Abort if the layout changed.
 
 The schema you bootstrapped on day 0 was a **hypothesis, not a contract**. The prism, the
 LLM-wiki idea, and DDD all say the same thing: knowledge engineering is *iterative and
@@ -31,7 +41,7 @@ mechanisms — entity-resolution, modalities, the three standing rules) and **`o
 ## Phase 1 — Read the wiki (read-only)
 
 Build the picture of *ontology-as-declared* vs *ontology-as-used*:
-1. `CLAUDE.md` — the declared `kind` registry, relationship vocabulary, frontmatter, page types.
+1. `<schema>` — the declared `kind` registry, relationship vocabulary, frontmatter, page types.
 2. `concepts/` — the **kinds actually in use** (count per kind), the **relationships actually
    used**, orphans, and any freeform/illegal verbs the wiki's lint would flag.
 3. `log.md` / `index.md` — what's been ingested since the last schema change; growth hotspots.
@@ -67,11 +77,11 @@ inventing churn.
 
 ## Phase 3 — Apply (on approval)
 
-1. **`CLAUDE.md`** — update the kind registry / relationship vocabulary / frontmatter to match.
+1. **`<schema>`** — update the kind registry / relationship vocabulary / frontmatter to match.
 2. **Pages** — perform the migrations: re-tag kinds, rename relationship verbs (both mirrors),
    split/merge pages relocating *all* substance, fix `sources`/links. Touch only what the diff
    lists.
-3. **Conventions** — usually untouched (the copied conventions reference `CLAUDE.md`); edit a
+3. **Conventions** — usually untouched (the copied conventions reference `<schema>`); edit a
    theme only if a convention *rule itself* changed.
 4. **Lint** — reconcile reciprocity and orphans after the migration (per the wiki's own lint).
 

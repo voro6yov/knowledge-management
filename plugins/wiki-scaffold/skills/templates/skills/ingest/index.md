@@ -4,9 +4,9 @@ description: File a source (book, article, talk, paper, note) into the knowledge
 ---
 # Ingest a source (interactive)
 
-`$ARGUMENTS` = the source to ingest — a path under `raw/`, an attached/pasted excerpt, a URL, or a single book chapter. If empty, use the content I provided in this message / most recent upload.
+Input: the source to ingest — a path under `raw/`, an attached/pasted excerpt, a URL, or a single book chapter. If empty, use the content I provided in this message / most recent upload.
 
-**Flag — `--review`.** If `--review` appears anywhere in `$ARGUMENTS`, strip it out (the remainder is the source reference) and run with the approval gate **on**; otherwise run straight through.
+**Flag — `--review`.** If `--review` appears anywhere in the invocation arguments, strip it out (the remainder is the source reference) and run with the approval gate **on**; otherwise run straight through.
 - **Default (no `--review`)** — plan, then apply in one pass. Do **not** stop for approval. The idempotency check (Phase 1 step 3) and scope guard (step 6) remain safety valves that may still interrupt.
 - **`--review`** — after planning, present the numbered diff and **STOP**; create or modify a **wiki** page (`concepts/`, `sources/`, `authors/`, `maps/`, `index.md`, `log.md`) only after I approve or amend.
 

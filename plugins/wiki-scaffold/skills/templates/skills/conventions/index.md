@@ -9,7 +9,7 @@ user-invocable: false
 
 This skill is the **single source of truth** for what a well-formed wiki page looks like in this knowledge base — across all page types (`concepts/<kebab>.md`, `sources/<kebab>.md`, `authors/<kebab>.md`, `maps/<domain>.md`). It is a **path-resolution anchor**: it registers one catalog entry; the convention docs themselves are **supporting files** in sibling folders and are never auto-loaded — `/ingest`, `/lint`, and you Read them on demand.
 
-`CLAUDE.md` holds the always-loaded **quick reference** (the page-type table, the kind registry values, the relationship vocabulary, frontmatter one-liners). This umbrella holds the **depth**: section-by-section page specs, worked examples, and the reciprocity mechanics. Where the two overlap, **CLAUDE.md owns the lists/values; this umbrella owns the how-to and examples.**
+`AGENTS.md` holds the always-loaded **quick reference** (the page-type table, the kind registry values, the relationship vocabulary, frontmatter one-liners). This umbrella holds the **depth**: section-by-section page specs, worked examples, and the reciprocity mechanics. Where the two overlap, **AGENTS.md owns the lists/values; this umbrella owns the how-to and examples.**
 
 It serves two lenses from one catalog:
 
@@ -41,4 +41,4 @@ Every theme named `<theme>` resolves to the **folder** `<theme>/` sibling to thi
 
 - These docs are the operational source of truth for authoring and linting wiki pages.
 - When you discover a new authoring rule or a `/lint` false positive, update the relevant theme doc here — not the `/ingest` or `/lint` procedure. Keep examples concrete and grounded in real pages in this KB (e.g. `concepts/{{EXAMPLE_CONCEPT}}.md`).
-- The catalog is **open**: add a theme by creating `<theme>/index.md` and a catalog row. Adding a concept `kind` is documented in [kinds/](kinds/) and registered in `CLAUDE.md`.
+- The catalog is **open**: add a theme by creating `<theme>/index.md` and a catalog row. Adding a concept `kind` is documented in [kinds/](kinds/) and registered in `AGENTS.md`.

@@ -1,13 +1,13 @@
 ---
 name: prism-interview
-description: The ontology-prism / KEOPS playbook that the wiki-scaffold interview runs on — translates the prism's facts/concepts/categories triptych, its seven modalities, and its alignment-vs-interoperability split into a finite, plain-language questionnaire that derives a new wiki's representation from sample raw inputs. Load when running /wiki-scaffold:new-wiki. Reference only.
+description: The ontology-prism / KEOPS playbook that the wiki-scaffold interview runs on — translates the prism's facts/concepts/categories triptych, its seven modalities, and its alignment-vs-interoperability split into a finite, plain-language questionnaire that derives a new wiki's representation from sample raw inputs. Load when running new-wiki. Reference only.
 user-invocable: false
 disable-model-invocation: false
 ---
 
 # Prism interview playbook
 
-**Type:** Reference (the knowledge `/wiki-scaffold:new-wiki` runs on).
+**Type:** Reference (the knowledge `new-wiki` runs on).
 
 This is the operationalized [ontology prism]. The book is abstract and philosophical;
 this doc is the opposite — a bounded set of **plain questions with strong defaults**,
@@ -144,7 +144,7 @@ sample makes live; take the default otherwise.
   ontology is a **commitment, not a requirement**, proven on contact and cheap to revise.
 - **Refine loop:** if the first ingest shows a kind that's never used, a missing
   relationship, or a concept/category confusion, **adjust the spec and re-stamp** the
-  `CLAUDE.md`/conventions. Knowledge grows at the edges; the day-one ontology is a seed.
+  `AGENTS.md`/conventions. Knowledge grows at the edges; the day-one ontology is a seed.
 - **Emits:** a validated wiki + the first real pages; a short "what changed after first
   ingest" note.
 
@@ -152,7 +152,7 @@ sample makes live; take the default otherwise.
 
 ## The ontology spec (the hand-off)
 
-The interview's deliverable, consumed by `@wiki-scaffold:wiki-scaffolder`. Its exact shape —
+The interview's deliverable, consumed by `wiki-scaffolder`. Its exact shape —
 every field, default, and validation invariant — is the **`ontology-spec`** reference skill
 (the single source of truth; do not re-document it here). As you run the stages, accumulate
 the spec's fields; each stage above names what it *emits* into it. Keep it small — it encodes

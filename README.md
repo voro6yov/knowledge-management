@@ -1,8 +1,72 @@
 # knowledge-management
 
-A Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) for knowledge-management plugins — tooling that turns working knowledge into durable written artifacts:
+One marketplace repository for Claude Code and Codex CLI. Both clients install the
+same plugin directories, Markdown skills and workflows. No build step is needed.
 
-- `plugins/adr-log` — guides creation of ADRs through the advice process
-- `plugins/wiki-scaffold` — bootstraps an LLM-maintained knowledge base via a prism-driven interview, then scaffolds its schema and operating skills
+## Install
 
-There is no application code, no build step, and no test suite. Artifacts are Markdown — skills, agent definitions, and plugin manifests — loaded by Claude Code at runtime.
+In Claude Code:
+
+```text
+/plugin marketplace add voro6yov/knowledge-management
+/plugin install wiki-scaffold@knowledge-management
+/plugin install adr-log@knowledge-management
+```
+
+In a terminal with Codex CLI:
+
+```sh
+codex plugin marketplace add voro6yov/knowledge-management
+codex plugin add wiki-scaffold@knowledge-management
+codex plugin add adr-log@knowledge-management
+```
+
+Start a fresh session. To test a branch, use the absolute path to a local checkout
+instead of the GitHub repository name in the marketplace add command.
+
+## Workflows
+
+| Skill | Use |
+| --- | --- |
+| new-wiki | Derive a schema from samples, ratify it and scaffold an empty target |
+| adopt | Add a wiki around existing notes without rewriting them |
+| evolve-schema | Review a proposed diff before updating the current schema and pages |
+| wiki-operation | Run a wiki's own ingest, query, lint or unify by path |
+| create-adr | Start an ADR or resume a stage of the advice process |
+
+For example, invoke `/wiki-scaffold:new-wiki` in Claude Code or select
+`$wiki-scaffold:new-wiki` in Codex. For an existing wiki open its root and ask
+“Use wiki-operation to query this wiki for decisions about storage.”
+For ADRs, try “Use create-adr to draft an ADR about storage in records/ADR-004.md.”
+The original six Claude ADR agents remain available. Their instructions live
+in workflows/ and are also executed directly by create-adr.
+
+## Wiki compatibility
+
+- Existing wikis keep their original CLAUDE.md and .claude/skills, including
+  local edits. Installing this plugin does not upgrade a wiki. In Codex use
+  wiki-operation for legacy skills that are not discovered automatically.
+- New wikis have one AGENTS.md schema and one .agents/skills tree. CLAUDE.md
+  imports the schema. Each .claude/skills entry is a relative directory symlink.
+  Use Python 3.8+ and a checkout that preserves symlinks (on Windows, enable
+  symlinks and Git core.symlinks). Verify links after cloning.
+- Independent AGENTS.md and CLAUDE.md files require manual resolution before
+  evolution. Never run adopt or the link helper to upgrade an existing wiki.
+- Unification needs a fresh context for each page, in sequence. In Codex
+  authorize delegation or use separate sessions. Review gates still apply.
+
+## Development
+
+Edit skills once under plugins/<plugin>/skills. Keep executable instructions
+in the plugin workflows and client-specific choices in adapters or agent
+wrappers. Template entry files stay named index.md until copied into a wiki.
+Keep the versions in both plugin manifests aligned.
+
+Run `python3 -B -m unittest discover -s tests -v`. To inspect an existing wiki
+without writing to it, run
+`python3 plugins/wiki-scaffold/scripts/wiki_layout.py inspect /path/to/wiki`.
+
+For a manual smoke test, create a wiki from two samples in one client. In the
+other, query it, ingest a sample with --review and review an evolve-schema diff.
+Switch back and check that both views resolve to the same schema and skills.
+Repeat on a disposable legacy wiki and verify no .agents or AGENTS.md is added.

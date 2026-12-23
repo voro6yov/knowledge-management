@@ -1,5 +1,6 @@
 {
   "name": "knowledge-management",
+  "description": "Shared skills for LLM-maintained wikis and architecture decision records",
   "owner": {
     "name": "Valentin Vorobyov",
     "email": "voro6yov.valentin@gmail.com"
