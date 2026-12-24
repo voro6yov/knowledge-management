@@ -8,7 +8,7 @@ user-invocable: false
 
 **Applies to:** `concepts/<kebab>.md`
 
-> A concept page captures exactly **one idea** and is the unit the whole KB compounds around. Sources come and go; concepts accrete angles. Keep each page about a single idea, in source-voice, with your own opinions fenced into a `> My take:` callout, and wire it to its neighbours via typed relationships.
+> A concept page captures exactly **one idea** and is the unit the whole KB compounds around. Sources come and go; concepts accrete angles. Keep each page about a single idea, in source-voice, with your own opinions fenced into a `> My take:` callout, and connect it to useful neighbours at the appropriate scope.
 
 ## Conventions
 
@@ -26,7 +26,7 @@ states and unresolved source links.
 
 ### Canonical section order
 
-- **Rule:** Sections, in this order: `# <Name>` + a one-sentence plain-language definition; `## What it is` (the synthesized core — 2–4 sentences for a new page, expanding into a fuller *idea-organized* treatment as sources accrue; source-voice; **all** cross-source synthesis lives here); `## Relationships` (typed, reciprocal — see [relationships/](../relationships/)); `## Across sources` (**thin provenance** — one bullet per source, each its distinct angle in ≤2 sentences; never a per-chapter ledger or a home for synthesis); `## Tensions & open questions`; an optional owner-supplied `> My take:` callout. Omit `## Tensions` only if there genuinely are none; never omit `## Relationships` or `## Across sources`.
+- **Rule:** Sections, in this order: `# <Name>` + a one-sentence plain-language definition; `## What it is` (the synthesized core — typically 2–4 sentences for a simple new page, expanding into a fuller *idea-organized* treatment as sources accrue; source-voice; **all** cross-source synthesis lives here); `## Relationships` (typed, reciprocal — see [relationships/](../relationships/)); `## Across sources` (**thin provenance** — one bullet per source, each its distinct angle in ≤2 sentences; never a per-chapter ledger or a home for synthesis); `## Tensions & open questions`; an optional owner-supplied `> My take:` callout. Omit `## Tensions` only if there genuinely are none; never omit `## Relationships` or `## Across sources`.
 - **Shape:**
   ```markdown
   # <Concept>
@@ -61,10 +61,15 @@ states and unresolved source links.
   - **hub** — several sources *and* it re-explains child concepts that have their own pages; additionally **delegate** that detail to the child (link + one synthesizing clause), after confirming the detail lives there.
 - **Lint:** flag an `## Across sources` bullet that runs to a paragraph, recaps a source chapter-by-chapter, or carries cross-source comparison — that's accretion drift; the repair is to lift the synthesis into `## What it is` and reduce the bullet to provenance. When `sources` is declared, flag `#bullets > #sources` (per-chapter ledger). Do **not** flag a long `## What it is` on a developed page — a fuller synthesized body is canonical. This repair is exactly what `/unify` and the `concept-unifier` agent perform.
 
-### Granularity: explode, don't summarize
+### Granularity follows the reader's task
 
-- **Rule:** A source is filed by exploding it into 5–15 concept pages, not summarized on one. Prefer a real concept over a thin stub: if you can't write a `## What it is` and at least one relationship, it's probably a tag, not a concept.
-- **Lint:** surface concept pages with an empty `## Relationships` and a one-line body as candidate stubs to merge or enrich.
+- **Rule:** Give an independent reusable question a page with enough context
+  to answer it. Use a subsection for a related subquestion and enrich an
+  existing passage for evidence, conditions, examples or exceptions. Keep
+  independently changing constraints or relationships at their proper scope.
+  A single source can justify a page. No quota of pages, sources or links.
+- **Lint:** A short isolated page merits inspection. Keep it if it answers
+  an independent question. Surface missing entry points without inventing edges.
 
 ### Maturity lifecycle
 
@@ -74,7 +79,7 @@ unknown values for review instead of silently resetting them.
 
 ## Pitfalls
 
-- **Stub concepts.** A page with a title and nothing else. Either enrich (definition + one relationship) or fold into a richer concept.
+- **Stub concepts.** A page with a title and nothing else. Either enrich (definition and supported content) or fold into a richer concept.
 - **Two ideas, one page.** Split on the seam and link.
 - **Opinion leakage.** Editorializing in `## What it is`. Move it to `> My take:`.
 - **Orphan concept.** No inbound links — wire it from a source's `## Filed into` or a neighbour's relationships, or it's invisible.

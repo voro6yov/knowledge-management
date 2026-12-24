@@ -41,6 +41,16 @@ For ADRs, try “Use create-adr to draft an ADR about storage in records/ADR-004
 The original six Claude ADR agents remain available. Their instructions live
 in workflows/ and are also executed directly by create-adr.
 
+## Default ingest in newly scaffolded wikis
+
+Use `/ingest <source>` or supply several sources together. Add `--review`
+to see a numbered plan before any wiki pages change. The default workflow
+(G) extracts evidence per source, resolves the batch against a compact
+catalog, checks coverage during synthesis and reviews all links together.
+Contextual links reuse existing words. Only schema-defined relationships
+get reciprocal fields. The portable Python helper works locally on drafts
+with the standard library. The client handles semantic judgments.
+
 ## Wiki compatibility
 
 - Existing wikis keep their original CLAUDE.md and .claude/skills, including

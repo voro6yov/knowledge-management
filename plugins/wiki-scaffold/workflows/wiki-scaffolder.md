@@ -75,7 +75,7 @@ This is the load-bearing artifact and you generate it **from the spec** — it i
   sections verbatim. Include both directions of each pair. On authoring, add
   both ends when possible. Lint repairs missing mirrors for known verbs.
 - **Operations** — one line per `operations` entry pointing at the copied `.agents/skills/<name>/SKILL.md`.
-- **Linking & voice** — link liberally with `[[wikilinks]]`; fence opinions in `> My take:`.
+- **Linking & voice** — use registered reciprocal relationships for whole-page claims and inline wikilinks for specific reader needs; fence opinions in `> My take:`.
 
 Keep it the always-loaded quick reference; the deep per-type specs live in the copied
 `conventions` skill (Step 4).

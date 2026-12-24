@@ -29,26 +29,32 @@ Lint missing declared keys only. Never require an undeclared key.
 - Represent unknown values as `null` unless the schema specifies another policy.
   Never infer a rating or verdict. Only the owner can supply them.
 
-### Sections: Thesis / Filed into / My verdict
+### Sections: Thesis / Coverage / Filed into / My verdict
 
-- **Rule:** `# <Title>`; a bold **Thesis:** of one paragraph capturing the central argument; `## Filed into` listing the `[[concepts]]` this source contributed to; an optional owner-supplied `> My verdict:` callout (rating rationale, who it's for, what to pair it with).
+- **Rule:** `# <Title>`; a bold **Thesis:** of one paragraph capturing the central argument; `## Coverage` identifying the material actually read; `## Filed into` listing the `[[concepts]]` this source contributed to; an optional owner-supplied `> My verdict:` callout (rating rationale, who it's for, what to pair it with).
 - **Shape:**
   ```markdown
   # <Title>
   **Thesis:** <one paragraph>
+
+  ## Coverage
+  <full source or precise chapter, section or page range>
 
   ## Filed into
   [[concept-a]] · [[concept-b]] · [[concept-c]]
 
   > My verdict: <only if supplied by owner>
   ```
-- **Lint:** flag a source with no `## Filed into` links (an un-exploded source — its ideas were never captured). This is the highest-value source-lint finding.
+- **Lint:** inspect an empty `## Filed into` for missed contributions. Accept documented source-only coverage when no reusable concept is justified.
 
 ### Incremental (chapter-by-chapter) ingestion
 
-- **Rule:** A long source (a book read chapter by chapter) is ingested across several `/ingest` runs. Create the source page on the first run; **update** it on each later one — `## Filed into` accretes new concept links, and an optional `## Coverage` line records how far you've read. Never spawn a separate source page per chapter.
+- **Rule:** A long source (a book read chapter by chapter) is ingested across several `/ingest` runs. Create the source page on the first run; **update** it on each later one — `## Filed into` accretes new concept links, and the `## Coverage` section records how far you've read. Never spawn a separate source page per chapter.
 - **Shape:**
   ```markdown
+  ## Coverage
+  <full source or precise chapter, section or page range>
+
   ## Filed into
   [[concept-a]] · [[concept-b]]   <!-- grows each chapter -->
 
@@ -59,11 +65,11 @@ Lint missing declared keys only. Never require an undeclared key.
 
 ### Thin anchor, never a content dump
 
-- **Rule:** Do not summarize the source chapter-by-chapter here. Each load-bearing idea becomes (or updates) a concept page; the source page only points at them via `## Filed into`, and each concept's `## Across sources` bullet carries this source's angle.
+- **Rule:** Do not summarize the source chapter-by-chapter here. Each reusable idea becomes (or updates) a concept page; the source page only points at them via `## Filed into`, and each concept's `## Across sources` bullet carries this source's angle.
 - **Lint:** surface a source page whose body is long-form notes rather than thesis + links — its content should be redistributed into concepts.
 
 ## Pitfalls
 
 - **The content sink.** Treating the source page as a book report. The value lives in concepts; the source is an anchor.
-- **Un-exploded source.** A source page with an empty `## Filed into` — you logged that you read it but captured nothing. Explode it.
+- **Lost detail.** Preserve material qualifications without a safe concept destination in a brief sourced note before Filed into. Record pending interpretations explicitly.
 - **Broken provenance.** A concept's `sources` lists a source whose page doesn't exist, or a source's `## Filed into` names a concept that doesn't exist — keep both ends real.

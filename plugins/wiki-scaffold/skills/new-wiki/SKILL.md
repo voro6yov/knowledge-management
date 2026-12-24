@@ -86,9 +86,10 @@ returns a tree + summary. Relay that summary.
 
 Prove the ontology on contact before declaring done:
 
-1. File the Phase-1 **samples** into the fresh wiki **directly**, per the generated
-   `AGENTS.md` + conventions. (The copied `/ingest` is not a live command in this session —
-   it belongs to the new wiki, which the user runs from inside `<wiki>` afterwards.)
+1. File the Phase-1 **samples** as one batch. Read the newly copied
+   `.agents/skills/ingest/SKILL.md` directly and follow its default workflow
+   with the generated schema and conventions. Run its helper from the wiki
+   root. The copied slash command may be unavailable in this session.
 2. Inspect the result against the spec: a `kind` that never gets used, a missing
    relationship, a concept that should have been a tag (or vice-versa).
 3. Replay every approved question from `README.md` unchanged using the local query

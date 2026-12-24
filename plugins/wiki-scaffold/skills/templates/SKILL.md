@@ -31,7 +31,7 @@ its own path), then copies from `<templates_dir>/skills` and `<templates_dir>/ag
 ```
 <templates_dir>/
 ├── skills/
-│   ├── ingest/index.md          (operating skill)
+│   ├── ingest/{index.md,contract.md,review.md,ingest.py}
 │   ├── query/index.md
 │   ├── lint/index.md
 │   ├── unify/{index.md,concept-unifier.md}
@@ -65,7 +65,8 @@ registers them. They become `SKILL.md` on copy (see rename rule).
 3. **Rename entry files** `index.md → SKILL.md` for exactly these top-level skill dirs:
    `ingest/`, `query/`, `lint/`, `unify/`, `conventions/`. Theme files
    (`conventions/<theme>/index.md`) **stay `index.md`** — that is already their target name.
-4. **Check** that copied files contain no unresolved double-brace placeholders.
+4. **Check** that the ingest directory includes its sibling contract.md, review.md
+   and ingest.py. Keep these filenames unchanged. Check that copied files contain no unresolved double-brace placeholders.
    The payload reads schema values from `AGENTS.md` at runtime. No sample page
    is needed, including when both examples and seed concepts are empty.
 
