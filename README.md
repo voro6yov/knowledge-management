@@ -51,6 +51,19 @@ Contextual links reuse existing words. Only schema-defined relationships
 get reciprocal fields. The portable Python helper works locally on drafts
 with the standard library. The client handles semantic judgments.
 
+## Query in newly scaffolded wikis
+
+Query searches the wiki as before. When drafting an answer, it checks each
+part of the question against the pages it read. It places `[[wikilinks]]`
+beside the claims they support and distinguishes source claims, commentary
+attributed to its author when known, and the assistant's own inferences.
+It preserves relevant steps, figures, conditions, exceptions and disagreements
+and flags questions the evidence leaves open.
+
+To apply this change to an existing wiki, merge step 2 from the
+[query template](plugins/wiki-scaffold/skills/templates/skills/query/index.md)
+into the wiki's local query skill, keeping any local rules.
+
 ## Wiki compatibility
 
 - Existing wikis keep their original CLAUDE.md and .claude/skills, including
