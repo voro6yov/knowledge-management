@@ -20,6 +20,9 @@ R2   [[c]] ↔ <registered symmetric verb> ↔ [[d]]
 L1   context [[a]] → [[b]] — existing phrase and reader need
 D1   deferred or source-only — reason and evidence location
 
+E1   excluded or unreadable — source location and reason
+T1   application check — inputs or exception, outcome and gaps
+
 K1   new kind: <kind> — <why>                                  (omit if none)
 X1   tension: <claim> vs [[existing]] → record on [[existing]] (omit if none)
 

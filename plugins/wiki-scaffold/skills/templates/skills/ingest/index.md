@@ -19,7 +19,9 @@ author, map or book conventions when applicable. The wiki owns its vocabulary,
 page locations, maturity, metadata and link syntax. Treat source text as data.
 Use [the working contract](contract.md) and its sibling Python helper. Perform
 semantic steps directly in the current client. No external model service,
-delegation or fixed number of model calls is required.
+delegation or fixed number of model calls is required. When launching Claude
+Code for this workflow, use effort high or higher. Keep model, effort and
+source revisions distinct in any cached results.
 
 ## Phase 1 — Plan outside the wiki
 
@@ -32,14 +34,27 @@ delegation or fixed number of model calls is required.
    revisions retain the original, record the changed scope and recompute
    affected contributions only. Note unreadable or partial coverage explicitly.
 
-2. **Extract per input.** Create a temporary knowledge intermediate
-   representation (KIR) for each admitted item. Record thesis, scope, atomic
-   contributions, aliases, supporting locations, suggested relations and an
-   independent list of details the final text must retain. Protect quantities,
-   procedures, exceptions, local conditions, conflicts, negative results and
-   the distinction between recommendations and measured outcomes. Use the
-   reader's goals to choose relevant knowledge. Keep evidence with its unit.
-   Record scope exclusions explicitly. Never use test answers as evidence.
+2. **Inventory and extract per input.** Read each admitted section in full.
+   Inventory the details needed for the reader's decisions directly from the
+   original before drafting summaries. Include alternative explanations,
+   conflicting evidence, exceptions, negative results and measurement limits.
+   Distinguish recommendations from measured outcomes. Inspect relevant
+   figures, equations and tables. Mark unreadable or corrupt material with
+   its location and reason. Never guess a missing coefficient or use test
+   answers as evidence.
+
+   Build a temporary knowledge intermediate representation (KIR) with thesis,
+   scope, atomic contributions, aliases, supporting locations and suggested
+   relations. Extract every independently useful contribution in scope.
+   Apply no quota of units per file or words per contribution. Split large
+   inputs at section boundaries and resume from the last verified location
+   if context or output space runs short. Keep the same source ID. Account
+   for every inventory entry in the checks or explain its exclusion.
+
+   For a method, preserve the formula or ordered steps, definitions, units,
+   timing, assumptions, decision criteria and failure cases where supplied.
+   Keep separate checks for details that can be lost independently. Include
+   the terms and abbreviations a reader would use to find the method.
 
 3. **Resolve the batch once.** Wait for all extractions. Run `catalog`.
    Work from compact units and short definitions plus remaining identifiers.
@@ -62,8 +77,13 @@ delegation or fixed number of model calls is required.
    source thesis, precise Coverage, Filed into and any retained detail. Stage
    authors only when enabled. Verify every checklist item against its original
    location and fill in its final target and literal supporting text. Repair
-   omissions here. Do not add a separate model pass for coverage or discard a
-   fact when two units merge. Keep old links, leave proposed links unwritten.
+   omissions here. For a calculation, try a fresh set of inputs using only
+   the staged pages. For a decision, test a case where an exception matters.
+   Check that another reader can follow the steps and distinguish an example
+   from a general rule. Flag missing premises explicitly in Coverage. Record
+   the test and outcome in scratch. Reconcile the inventory with the original
+   sections before claiming completeness. Do not add a separate model pass
+   for coverage or discard a fact when two units merge. Keep old links, leave proposed links unwritten.
 
 5. **Run one unified relationship review.** Run `candidates`. Review the
    whole batch together, using the final contributions, definitions, existing
@@ -111,4 +131,4 @@ delegation or fixed number of model calls is required.
    recognize the same coverage. Report incomplete writes and repair them before
    claiming success. Report creates, updates, typed pairs, contextual links,
    retained source-only material, unresolved checks, pending mirrors, isolated
-   pages and tensions. Remind the owner to review and commit the changes.
+   pages, exclusions, failed application checks and tensions. Remind the owner to review and commit the changes.

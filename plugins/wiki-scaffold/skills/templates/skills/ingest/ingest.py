@@ -88,12 +88,36 @@ class Ranker:
         return sorted(keys, key=order)
 
 
+def audit_inventory(item):
+    """Compare the source-side inventory with checks, before route selection."""
+    slug = item["id"]
+    inventory = item.get("inventory")
+    require(isinstance(inventory, list) and inventory, f"Missing inventory: {slug}")
+    seen, required = set(), set()
+    for location, detail, reason in inventory:
+        require(all(isinstance(s, str) for s in (location, detail, reason))
+                and location.strip() and detail.strip() and (not reason or reason.strip()),
+                f"Incomplete inventory: {slug}")
+        key = (location.strip(), detail.strip())
+        require(key not in seen, f"Duplicate inventory detail: {slug} {key}")
+        seen.add(key)
+        if not reason:
+            required.add(key)
+    checks = set()
+    for _, loc, detail, _, _ in item["checks"]:
+        require(isinstance(loc, str) and isinstance(detail, str), f"Invalid check: {slug}")
+        checks.add((loc.strip(), detail.strip()))
+    require(required <= checks, f"Unchecked inventory: {slug} {sorted(required - checks)}")
+    require(checks <= required, f"Unexpected checks: {slug} {sorted(checks - required)}")
+
+
 def kir(plan):
     units, checks = {}, {}
     require(plan["sources"], "No admitted sources")
     for item in plan["sources"]:
         slug = item["id"]
         require(slug and slug not in checks, f"Duplicate source: {slug}")
+        audit_inventory(item)
         checks[slug] = item["checks"]
         for uid, location, subject, fact, aliases in item["units"]:
             require(isinstance(aliases, list), f"Invalid aliases: {uid}")
@@ -167,8 +191,14 @@ def candidates(plan, docs, folder):
 
 def coverage(plan, docs, sources, folder, source_dir):
     units, checks, routes = resolve(plan, docs)
-    for slug in checks:
-        require(slug in sources and section(sources[slug], "Coverage"), f"Missing Coverage: {slug}")
+    for item in plan["sources"]:
+        slug = item["id"]
+        scope = section(sources[slug], "Coverage")
+        require(scope, f"Missing Coverage: {slug}")
+        for location, detail, reason in item["inventory"]:
+            if reason:
+                require(any(location in line and reason in line for line in scope.splitlines()),
+                        f"Undisclosed exclusion: {slug} {location} {detail}")
         require(re.search(r"^## Filed into[ \t]*$", sources[slug], re.M), f"Missing Filed into: {slug}")
     expected = set()
     for uid, (x, level) in routes.items():

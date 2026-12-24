@@ -51,16 +51,35 @@ Contextual links reuse existing words. Only schema-defined relationships
 get reciprocal fields. The portable Python helper works locally on drafts
 with the standard library. The client handles semantic judgments.
 
+In 0.6.0, inventory the source before summarizing it. Extract all useful
+contributions in scope without per-file or per-entry length quotas. Check
+methods with fresh inputs and decisions with relevant exceptions. The
+helper rejects missing checks and undisclosed exclusions. It cannot detect
+details omitted from the initial inventory. Use high effort or above for
+Claude Code ingest.
+
+Existing wikis keep local skills. When adopting this workflow, update the
+ingest instructions, contract, review template and helper together. Start
+a fresh scratch plan with the required inventory. Existing wiki pages need
+no migration.
+
 ## Query in newly scaffolded wikis
 
-Query searches the wiki as before. When drafting an answer, it checks each
-part of the question against the pages it read. It places `[[wikilinks]]`
+Query handles a single lookup directly. For a compound question it plans
+separate searches for independent methods, assumptions and exceptions.
+When an index is available, it matches needs to page titles and checks
+that the plan covers each requested output before opening pages. Within
+a page budget it takes distinct results across searches first, then checks
+missing premises with focused follow-ups. A missing search result alone does not justify adding a new page.
+
+When drafting an answer, it checks each part of the question against the
+pages it read. It places `[[wikilinks]]`
 beside the claims they support and distinguishes source claims, commentary
 attributed to its author when known, and the assistant's own inferences.
 It preserves relevant steps, figures, conditions, exceptions and disagreements
 and flags questions the evidence leaves open.
 
-To apply this change to an existing wiki, merge step 2 from the
+To apply this change to an existing wiki, merge steps 1–3 from the
 [query template](plugins/wiki-scaffold/skills/templates/skills/query/index.md)
 into the wiki's local query skill, keeping any local rules.
 

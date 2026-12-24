@@ -49,7 +49,7 @@ Lint missing declared keys only. Never require an undeclared key.
 
 ### Incremental (chapter-by-chapter) ingestion
 
-- **Rule:** A long source (a book read chapter by chapter) is ingested across several `/ingest` runs. Create the source page on the first run; **update** it on each later one — `## Filed into` accretes new concept links, and the `## Coverage` section records how far you've read. Never spawn a separate source page per chapter.
+- **Rule:** A long source can span one batch or several `/ingest` runs. Create the source page on the first run; **update** it on each later one — `## Filed into` accretes new concept links, and the `## Coverage` section records how far you've read. Never spawn a separate source page per chapter.
 - **Shape:**
   ```markdown
   ## Coverage

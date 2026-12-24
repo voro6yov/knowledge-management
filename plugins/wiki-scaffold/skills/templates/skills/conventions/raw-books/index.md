@@ -8,7 +8,7 @@ user-invocable: false
 
 **Applies to:** `raw/books/`
 
-> A book is a **folder**, not a file — it's read chapter by chapter over time, so it needs somewhere to keep its chapters and its metadata. Each book lives in `raw/books/<book-slug>/` with a reserved `_meta.md` and one file per chapter. `/ingest` reads `_meta.md` to populate the book's `sources/` page; the chapter files are the content it explodes into concepts.
+> A book is a **folder**, not a file — its chapters can be read together or over time, so it needs somewhere to keep its chapters and its metadata. Each book lives in `raw/books/<book-slug>/` with a reserved `_meta.md` and one file per chapter. `/ingest` reads `_meta.md` to populate the book's `sources/` page; the chapter files are the content it explodes into concepts.
 
 ## Conventions
 

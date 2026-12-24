@@ -20,6 +20,7 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
   "source_dir": "sources",
   "sources": [{
     "id": "field-notes",
+    "inventory": [["p. 4", "When to seal", ""]],
     "units": [["s1.u1", "p. 4", "Water storage", "Seal containers before transport.", ["sealed storage"]]],
     "checks": [["s1.u1", "p. 4", "When to seal", "water-storage", "Seal containers before transport."]]
   }],
@@ -30,6 +31,17 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
 }
 ```
 
+- Before summarizing, inventory the original as one or more
+  `[locator, required detail, exclusion reason]` rows per source. Use a
+  unique locator and detail pair for each item. Multiple details can share
+  a location. Leave the reason empty for retained details. For excluded
+  material, supply a specific reason and include the locator and reason
+  together verbatim on one line in the source's Coverage section. Separate any retained part
+  of a partly legible passage from its unreadable part.
+- Carry each retained pair unchanged into at least one check. Keep the
+  inventory independent of the generated text. The helper checks accounting
+  for declared details. Only a comparison with the original can detect a
+  missing inventory entry or an inaccurate paraphrase.
 - Extract units as `[id, locator, subject, contribution, aliases]`. Preserve
   qualifiers in the contribution. Record relations as
   `[unitID, proposed meaning, unitID, supporting locator or passage]`.

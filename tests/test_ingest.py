@@ -42,9 +42,11 @@ class IngestTests(unittest.TestCase):
         self.heat = self.wiki / "ideas/heat.md"
         self.heat.write_text(concept("Heat", "Heat exposure limits shelf life."))
         self.data = dict(concepts="ideas", source_dir="notes",
-                         sources=[dict(id="a", units=[["a1", "p1", "Storage", "Seal jars.", ["vessels"]]],
+                         sources=[dict(id="a", inventory=[["p1", "seal", ""]],
+                                       units=[["a1", "p1", "Storage", "Seal jars.", ["vessels"]]],
                                        checks=[["a1", "p1", "seal", "storage", "Seal jars."]]),
-                                  dict(id="b", units=[["b1", "p2", "Cooling", "Avoid heat.", []]],
+                                  dict(id="b", inventory=[["p2", "heat", ""]],
+                                       units=[["b1", "p2", "Cooling", "Avoid heat.", []]],
                                        checks=[["b1", "p2", "heat", "storage", "Avoid heat."]])],
                          relations=[["a1", "complements", "b1", "p1 and p2"]],
                          routes=[["a1", "storage", "page", "How to store?"],
@@ -83,6 +85,43 @@ class IngestTests(unittest.TestCase):
             shutil.copytree(self.work / d, self.wiki / d, dirs_exist_ok=True)
         self.cli("verify")
         self.cli("wire", "duplicate pair")
+
+    def test_inventory_detects_loss_before_and_after_synthesis(self):
+        item = self.data["sources"][0]
+        item["inventory"].extend([["p1", "rate", ""], ["p1", "zero time", ""]])
+        self.cli("catalog", "Unchecked inventory")
+        item["units"].append(["a2", "p1", "Rate", "Jars per hour", []])
+        self.data["routes"].append(["a2", "storage", "section", "Calculate rate"])
+        item["checks"].extend([
+            ["a2", "p1", "rate", "storage", "Rate = jars / hours."],
+            ["a2", "p1", "zero time", "storage", "Requires positive hours."]])
+        self.cli("catalog")
+        self.draft.write_text(self.draft.read_text().replace(
+            "Seal jars.", "Seal jars. Rate = jars / hours."))
+        self.cli("candidates", "Unverified check")
+        self.draft.write_text(self.draft.read_text().replace(
+            "hours.", "hours. Requires positive hours."))
+        self.cli("candidates")
+
+    def test_excluded_figure_requires_disclosure(self):
+        item = self.data["sources"][0]
+        item["inventory"].append(["fig. 2", "scale", "unreadable axis"])
+        self.cli("candidates", "Undisclosed exclusion")
+        source = self.work / "notes/a.md"
+        source.write_text(source.read_text().replace(
+            "Chapter 1", "Chapter 1\n- fig. 2 — unreadable axis"))
+        self.cli("candidates")
+        item["inventory"][0][2] = "out of scope"
+        self.cli("catalog", "Unexpected checks")
+
+    def test_inventory_requires_specific_unique_details(self):
+        item = self.data["sources"][0]
+        item["inventory"] = []
+        self.cli("catalog", "Missing inventory")
+        item["inventory"] = [["p1", "seal", " "]]
+        self.cli("catalog", "Incomplete inventory")
+        item["inventory"] = [["p1", "seal", ""], ["p1", " seal", "skip"]]
+        self.cli("catalog", "Duplicate inventory")
 
     def test_missing_or_misplaced_knowledge(self):
         self.data["sources"][1]["checks"][0][-1] = "Never heat."
