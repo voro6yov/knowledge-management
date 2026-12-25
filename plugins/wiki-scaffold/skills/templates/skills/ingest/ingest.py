@@ -111,9 +111,26 @@ def audit_inventory(item):
     require(checks <= required, f"Unexpected checks: {slug} {sorted(checks - required)}")
 
 
+def schedule(plan):
+    """Group interleaved chapters without sorting sources or inferring book boundaries."""
+    inputs = plan.get("inputs")
+    require(isinstance(inputs, list) and inputs, "Supply ordered source and part IDs")
+    groups = {}
+    for row in inputs:
+        require(isinstance(row, list) and len(row) == 2
+                and all(isinstance(s, str) and s.strip() for s in row), "Invalid source or part ID")
+        source, part = row
+        groups.setdefault(source, {})[part] = None
+    return [{"id": source, "parts": list(parts)} for source, parts in groups.items()]
+
+
 def kir(plan):
     units, checks = {}, {}
     require(plan["sources"], "No admitted sources")
+    mode = plan.get("mode", "source")
+    require(mode in ("source", "joint"), "Unknown ingest mode")
+    require(mode == "joint" or len(plan["sources"]) == 1,
+            "Use schedule and verify one source before integrating the next")
     for item in plan["sources"]:
         slug = item["id"]
         require(slug and slug not in checks, f"Duplicate source: {slug}")
@@ -161,12 +178,20 @@ def resolve(plan, docs):
 
 
 def candidates(plan, docs, folder):
+    """Build a global, undirected review queue before partitioning any model work."""
     units, _, routes = resolve(plan, docs)
     ranker = Ranker(docs)
     relations = edges(docs, folder)
     focus = {s for s, level in routes.values() if level not in ("source", "review")}
-    selected = {}
-    pairs = []
+    selected, pairs, reasons = {}, [], {}
+    contributions = {x: [] for x in focus}
+    for uid, (x, level) in routes.items():
+        if level not in ("source", "review"):
+            contributions[x].append(units[uid][1])
+
+    def propose(x, y, reason):
+        reasons.setdefault(tuple(sorted((x, y))), set()).add(reason)
+
     for left, verb, right, evidence in plan["relations"]:
         (x, lx), (y, ly) = routes[left], routes[right]
         if {lx, ly} & {"source", "review"}:
@@ -174,19 +199,99 @@ def candidates(plan, docs, folder):
         else:
             state = "internal" if x == y else "review"
         pairs.append([left, x, verb, right, y, state, evidence])
-    for k in sorted(focus):
-        contributions = [text for uid, (_, text) in units.items()
-                         if routes[uid][0] == k and routes[uid][1] not in ("source", "review")]
-        query = words(k + " " + ranker.rows[k][1] + " " + " ".join(contributions))
-        ranked = ranker.rank(query, docs.keys() - focus)
-        adjacent = {y for x, _, y in relations if x == k} | {x for x, _, y in relations if y == k}
-        for x in ranked[:2] + [x for x in ranked if x in adjacent][:1]:
-            sentences = re.split(r"(?<=[.!?。])\s+|\n+", section(docs[x], "What it is"))
-            best = max(sentences, key=lambda s: ranker.score(query, words(s)))
-            selected[x] = ranker.rows[x] + [best[:240]]
+        if state == "review":
+            propose(x, y, "source: " + verb + " — " + evidence)
+
+    for x, y, reason in plan.get("bridges", []):
+        require(x in focus and y in docs and x != y and reason.strip(),
+                f"Invalid synthesis bridge: {x}, {y}")
+        propose(x, y, "synthesis: " + reason)
+
+    index = {}
+    bodies = {}
+    for x, text in docs.items():
+        bodies[x] = plain(section(text, "What it is"))
+        ranker.body[x] = words(bodies[x] + " " + " ".join(contributions.get(x, [])))
+        for term in ranker.titles[x].keys() | ranker.body[x].keys():
+            index.setdefault(term, []).append(x)
+    ranker.df = Counter({t: len(ids) for t, ids in index.items()})
+    # Restrict posting-list expansion on large corpora. Explicit hints are never capped.
+    noise = set("the a an is to and or it of in for with by as are from on at that this definition".split())
+    limit = max(16, int(len(docs) ** .5 * 2))
+    for x in sorted(focus):
+        query = ranker.titles[x] + ranker.body[x]
+        terms = sorted((t for t in query if len(t) > 1 and t not in noise and len(index[t]) <= limit),
+                       key=lambda t: (t not in ranker.titles[x], len(index[t]), t))[:64]
+        scores = Counter()
+        for t in terms:
+            weight = math.log1p(len(docs) / len(index[t]))
+            for y in index[t]:
+                if y != x:
+                    scores[y] += weight * (1 + 2 * (t in ranker.titles[x])) * (1 + 2 * (t in ranker.titles[y]))
+        # Reserve room for both new and established pages.
+        for same in (True, False):
+            pool = (y for y in scores if (y in focus) == same)
+            for y in sorted(pool, key=lambda y: (-scores[y], y))[:2]:
+                shared = [t for t in terms if t in ranker.titles[y] or t in ranker.body[y]]
+                propose(x, y, "terms: " + ", ".join(shared[:6]))
+
+    sentences = {}
+    def excerpt(x, y):
+        if x not in sentences:
+            sentences[x] = [(s, words(s)) for s in re.split(r"(?<=[.!?。])\s+|\n+", bodies[x])]
+        query = ranker.titles[y] + ranker.body[y]
+        best = max(sentences[x], key=lambda row: ranker.score(query, row[1]))[0]
+        return best[:320]
+
+    queue = []
+    for (x, y), why in sorted(reasons.items()):
+        a, b = excerpt(x, y), excerpt(y, x)
+        queue.append([x, y, sorted(why), a, b])
+        for k, sample in ((x, a), (y, b)):
+            if k not in focus:
+                selected[k] = ranker.rows[k] + [sample]
     scope = focus | selected.keys()
     return dict(filed={x: ranker.rows[x] for x in sorted(focus)}, candidates=selected,
-                relations=pairs, existing=sorted(e for e in relations if set(e[::2]) <= scope))
+                queue=queue, relations=pairs, existing=sorted(e for e in relations if set(e[::2]) <= scope))
+
+
+def review_packets(result, budget):
+    """Stream complete pair records. Partition after retrieval, never by page name."""
+    packet, size = [], 2
+    for x, y, why, left, right in result["queue"]:
+        def endpoint(k, sample):
+            row = result["filed"].get(k) or result["candidates"][k]
+            return [k, *row[:2], sample]
+        row = [endpoint(x, left), endpoint(y, right), why]
+        length = len(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
+        require(length + 2 <= budget, f"Increase packet budget for {x}, {y}")
+        if size + length + bool(packet) > budget:
+            yield packet
+            packet, size = [], 2
+        size += length + bool(packet)
+        packet.append(row)
+    if packet:
+        yield packet
+
+
+def audit_review(plan, docs, folder):
+    """Accepted links are decisions too. Never trust a caller-supplied shortlist."""
+    require(isinstance(plan.get("reviews"), list), "Missing relationship review ledger")
+    pending = {(x, y) for x, y, *_ in candidates(plan, docs, folder)["queue"]}
+    seen = set()
+    for x, _, _, y, anchor, proof, why in plan["links"]:
+        require(anchor.strip() and proof.strip() and why.strip() and anchor in plain(docs[x])
+                and proof in plain(docs[y]), f"Missing link evidence: {x}, {y}")
+        seen.add(tuple(sorted((x, y))))
+    for x, y, action, reason in plan["reviews"]:
+        key = tuple(sorted((x, y)))
+        require(key in pending and key not in seen and action in ("reject", "defer", "map", "keep")
+                and reason.strip(), f"Invalid review: {x}, {y}")
+        if action == "keep":
+            require(y in targets(docs[x], folder) or x in targets(docs[y], folder),
+                    f"No existing link: {x}, {y}")
+        seen.add(key)
+    require(not pending - seen, f"Unreviewed relationships: {sorted(pending - seen)[:10]}")
 
 
 def coverage(plan, docs, sources, folder, source_dir):
@@ -301,19 +406,26 @@ def wire(plan, before, docs, folder):
                 known[a, v, b] += 1
     require(edges(result, folder) == known, "Unexpected typed edge changes")
     check_links(plan, result, folder)
+    audit_review(plan, result, folder)
     return {k: v for k, v in result.items() if v != docs[k]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["catalog", "candidates", "wire", "check", "verify"])
+    parser.add_argument("step", choices=["schedule", "catalog", "candidates", "wire", "check", "verify"])
     parser.add_argument("plan", type=Path)
+    parser.add_argument("--packet-chars", type=int, help="Stream candidates as JSONL review packets")
     args = parser.parse_args()
+    if args.packet_chars is not None and (args.step != "candidates" or args.packet_chars < 1):
+        parser.error("--packet-chars requires candidates and a positive size")
     root = Path.cwd().resolve()
     work = args.plan.resolve().parent
     require(root != work and root not in work.parents and work not in root.parents,
             "Use a separate private work directory outside the wiki")
     plan = json.loads(args.plan.read_text(encoding="utf-8"))
+    if args.step == "schedule":
+        print(json.dumps(schedule(plan), ensure_ascii=False))
+        return
     folder = plan.get("concepts", "concepts").rstrip("/")
     source_dir = plan.get("source_dir", "sources").rstrip("/")
     require(folder != source_dir, "Concepts and sources need separate directories")
@@ -330,6 +442,10 @@ def main():
         coverage(plan, docs, sources, folder, source_dir)
         if args.step == "candidates":
             output = candidates(plan, docs, folder)
+            if args.packet_chars is not None:
+                for packet in review_packets(output, args.packet_chars):
+                    print(json.dumps(packet, ensure_ascii=False, separators=(",", ":")))
+                return
         elif args.step == "wire":
             changes = wire(plan, before, docs, folder)
             for k in changes:
@@ -343,6 +459,7 @@ def main():
             output = {"wired": sorted(changes)}
         else:
             check_links(plan, docs, folder)
+            audit_review(plan, docs, folder)
             if args.step == "verify":
                 for name, staged in [(folder, drafts), (source_dir, sources)]:
                     live = pages(root, name)

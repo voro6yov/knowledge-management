@@ -41,7 +41,7 @@ class IngestTests(unittest.TestCase):
         self.jar.write_text(concept("Jars", "Glass jars store food."))
         self.heat = self.wiki / "ideas/heat.md"
         self.heat.write_text(concept("Heat", "Heat exposure limits shelf life."))
-        self.data = dict(concepts="ideas", source_dir="notes",
+        self.data = dict(mode="joint", reviews=[], concepts="ideas", source_dir="notes",
                          sources=[dict(id="a", inventory=[["p1", "seal", ""]],
                                        units=[["a1", "p1", "Storage", "Seal jars.", ["vessels"]]],
                                        checks=[["a1", "p1", "seal", "storage", "Seal jars."]]),
@@ -206,3 +206,133 @@ class IngestTests(unittest.TestCase):
         self.cli("wire")
         self.cli("check")
         self.assertIn("[[ideas/jars|Seal jars]]. [[ideas/heat|Protect lids]].", self.draft.read_text())
+
+    def test_global_queue_and_incremental_filter(self):
+        self.data["routes"][1][1:3] = ["heat", "page"]
+        self.data["sources"][1]["checks"][0][3] = "heat"
+        self.draft.write_text(concept("Storage", "Seal jars. Avoid heat.", "[[notes/a]]"))
+        (self.work / "ideas/heat.md").write_text(concept("Heat", "Avoid heat.", "[[notes/b]]"))
+        (self.work / "notes/b.md").write_text("# B\n\n## Coverage\n\np2\n\n## Filed into\n[[ideas/heat]]\n")
+        (self.wiki / "ideas/font.md").write_text(concept("Font", "Select readable glyphs for print."))
+        self.data["relations"] = []
+        options = self.cli("candidates")
+        self.assertEqual(set(options["candidates"]), {"jars"})
+        self.assertIn(["heat", "storage"], [row[:2] for row in options["queue"]])
+        self.data["routes"].reverse()
+        self.data["sources"].reverse()
+        self.assertEqual(self.cli("candidates")["queue"], options["queue"])
+        self.data["links"] = []
+        self.cli("wire", "Unreviewed")
+        self.data["reviews"] = [[x, y, "reject", "No specific dependency"]
+                                for x, y, *_ in options["queue"]]
+        self.cli("wire")
+        self.cli("check")
+        self.data["reviews"].pop()
+        self.cli("check", "Unreviewed")
+
+    def test_explicit_relation_and_alias_survive(self):
+        self.data["routes"][1][1:3] = ["glacier", "page"]
+        self.data["sources"][1]["checks"][0][3] = "glacier"
+        self.draft.write_text(concept("Storage", "Seal jars.", "[[notes/a]]"))
+        (self.work / "ideas/glacier.md").write_text(concept("Glacier", "Avoid heat.", "[[notes/b]]"))
+        (self.work / "notes/b.md").write_text("# B\n\n## Coverage\n\np2\n\n## Filed into\n[[ideas/glacier]]\n")
+        (self.wiki / "ideas/pots.md").write_text(concept("Pots", "Vessels."))
+        queue = self.cli("candidates")["queue"]
+        self.assertTrue(any(a == "glacier" and b == "storage" and
+                            any(r.startswith("source:") for r in reasons)
+                            for a,b,reasons,*_ in queue))
+        self.assertIn(["pots", "storage"], [row[:2] for row in queue])
+
+    def test_review_required_and_disjoint(self):
+        del self.data["reviews"]
+        self.cli("wire", "Missing relationship review")
+        self.data["reviews"] = [["heat", "storage", "reject", "wrong"]]
+        self.cli("wire", "Invalid review")
+        self.data["links"] = []
+        self.data["reviews"] = [["heat", "storage", "keep", "missing"]]
+        self.cli("wire", "No existing link")
+
+    def test_pair_packets_preserve_global_queue(self):
+        expected = self.cli("candidates")["queue"]
+        for size in (230, 20000):
+            raw = subprocess.check_output([sys.executable, "-B", self.script, "candidates",
+                                           self.plan, "--packet-chars", str(size)],
+                                          cwd=self.wiki, text=True)
+            self.assertTrue(all(len(line) <= size for line in raw.splitlines()))
+            actual = [[x[0], y[0], why, x[3], y[3]] for line in raw.splitlines()
+                      for x, y, why in json.loads(line)]
+            self.assertEqual(expected, actual)
+
+    def test_distant_new_pages_and_zero_overlap(self):
+        import runpy
+        helper = runpy.run_path(str(self.script))
+        docs = {}
+        plan = dict(mode="joint", sources=[], routes=[], relations=[])
+        rows = [("backup", "Verify backup through restoration."),
+                ("z-recovery", "Test backup restoration.")]
+        rows.extend((f"misc{i}", f"unique{i}") for i in range(120))
+        for key, body in rows:
+            docs[key] = concept(key, body)
+            plan["sources"].append(dict(id=key, inventory=[["p", key, ""]],
+                                        units=[[key, "p", key, body, []]],
+                                        checks=[[key, "p", key, key, body]]))
+            plan["routes"].append([key, key, "page", key])
+        queue = helper["candidates"](plan, docs, "ideas")["queue"]
+        self.assertEqual([row[:2] for row in queue], [["backup", "z-recovery"]])
+
+    def test_check_rejects_lost_support(self):
+        self.cli("wire")
+        self.data["links"][0][5] = "Quote absent from the page"
+        self.cli("check", "Missing link evidence")
+
+    def test_source_schedule_is_stable_and_joint_is_opt_in(self):
+        del self.data["mode"]
+        self.cli("catalog", "verify one source")
+        self.data = {"inputs": [["z", "1"], ["a", "1"], ["z", "2"], ["z", "1"]]}
+        self.assertEqual(self.cli("schedule"), [{"id": "z", "parts": ["1", "2"]},
+                                                {"id": "a", "parts": ["1"]}])
+        self.data["inputs"].append(["a", ""])
+        self.cli("schedule", "Invalid source")
+
+    def test_verified_book_is_available_to_next_book(self):
+        self.jar.unlink()
+        self.heat.unlink()
+        for d in ("ideas", "notes"):
+            for f in (self.work / d).glob("*.md"):
+                f.unlink()
+        for book, page, facts in [("alpha", "seal", ["Close lid.", "Inspect gasket."]),
+                                  ("beta", "weather", ["Rain damages contents."])]:
+            source = dict(id=book, inventory=[], units=[], checks=[])
+            self.data = dict(concepts="ideas", source_dir="notes", sources=[source],
+                             routes=[], relations=[], links=[], reviews=[], mirrors={"related": "related"})
+            for i, fact in enumerate(facts):
+                uid = book + str(i)
+                source["inventory"].append([uid, fact, ""])
+                source["units"].append([uid, uid, page, fact, []])
+                source["checks"].append([uid, uid, fact, page, fact])
+                self.data["routes"].append([uid, page, "enrich" if i else "page", fact])
+            self.assertEqual(set(self.cli("catalog")), set() if book == "alpha" else {"seal"})
+            (self.work / f"ideas/{page}.md").write_text(
+                concept(page, " ".join(facts), f"[[notes/{book}]]"))
+            (self.work / f"notes/{book}.md").write_text(
+                f"# {book}\n\n## Coverage\n\nAll\n\n## Filed into\n\n[[ideas/{page}]]\n")
+            self.assertEqual(self.cli("candidates")["queue"], [])
+            if book == "beta":
+                self.data["bridges"] = [[page, "absent", "Missing endpoint"]]
+                self.cli("candidates", "Invalid synthesis bridge")
+                self.data["bridges"] = [[page, "seal", "Protect contents against rain"]]
+                self.assertEqual(self.cli("candidates")["queue"][0][:2], ["seal", page])
+                self.cli("wire", "Unreviewed")
+                self.data["links"] = [[page, "typed", "related", "seal", facts[0],
+                                       "Close lid.", "Protect contents against rain"]]
+            self.cli("wire")
+            self.cli("check")
+            for d in ("ideas", "notes"):
+                shutil.copytree(self.work / d, self.wiki / d, dirs_exist_ok=True)
+            self.cli("verify")
+            for d in ("ideas", "notes"):
+                for f in (self.work / d).glob("*.md"):
+                    f.unlink()
+        seal = (self.wiki / "ideas/seal.md").read_text()
+        self.assertIn("Inspect gasket.", seal)
+        self.assertIn("[[ideas/weather]]", seal)

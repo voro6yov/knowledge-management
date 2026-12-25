@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: File one source, a chapter, or a batch into the wiki. Extract evidence, resolve concepts together, synthesize with coverage checks and review relationships once. Use --review for a numbered plan before writing.
+description: Ingest sources sequentially. Extract chapters in parallel when possible, then resolve, synthesize, review and publish once per source. Use --review for a numbered plan before writing.
 ---
 
 # Ingest knowledge
@@ -22,6 +22,34 @@ semantic steps directly in the current client. No external model service,
 delegation or fixed number of model calls is required. When launching Claude
 Code for this workflow, use effort high or higher. Keep model, effort and
 source revisions distinct in any cached results.
+
+## Source order and publication
+
+Default to one complete source per batch. For multiple inputs, identify the
+work each part belongs to and run `schedule` per the contract. Follow the
+requested source order, otherwise first appearance. Group all supplied
+chapters of a book even if other books occur between them. Respect partial
+requests. Never infer that an entire collection is a single source.
+Only use a joint multi-source plan when the user explicitly asks for it.
+
+For each scheduled source run **both phases** below. Independent chapter
+extraction can run in parallel within a source when available. Sequential
+extraction has the same boundaries. Collect all admitted parts before routing.
+Read the introduction, definitions, later qualifications and conclusions
+together when available. Reconcile conflicting passages and distinguish the
+author's central argument from examples before choosing pages or links.
+
+Start each integration with fresh scratch files and the latest verified wiki.
+Use the previous source's published articles and relationships for matching
+and synthesis. Never start the next integration after a failed check or
+partial write. Record verified source IDs and coverage in the working notes.
+On resume reconcile them with the live source pages and log before continuing.
+
+With `--review`, simulate this sequence on an isolated working copy, applying
+each checked batch there before planning the next. Present the complete
+ordered plan once. Keep the live wiki unchanged until approval. Recompute
+affected later plans after amendments. Apply approved snapshots in order
+and verify each against the live wiki before advancing.
 
 ## Phase 1 — Plan outside the wiki
 
@@ -45,7 +73,9 @@ source revisions distinct in any cached results.
 
    Build a temporary knowledge intermediate representation (KIR) with thesis,
    scope, atomic contributions, aliases, supporting locations and suggested
-   relations. Extract every independently useful contribution in scope.
+   relations. Batch workers must return aliases and suggested relations with
+   supporting locations alongside contributions. Preserve them through
+   aggregation using stable unit IDs. Extract every independently useful contribution in scope.
    Apply no quota of units per file or words per contribution. Split large
    inputs at section boundaries and resume from the last verified location
    if context or output space runs short. Keep the same source ID. Account
@@ -93,7 +123,15 @@ source revisions distinct in any cached results.
    sections before claiming completeness. Do not add a separate model pass
    for coverage or discard a fact when two units merge. Keep old links, leave proposed links unwritten.
 
-5. **Run one unified relationship review.** Run `candidates`. Review the
+5. **Run one unified relationship review.** Run `candidates` before asking
+   for relationship decisions. During synthesis compare each new contribution
+   with relevant earlier articles, including those using different vocabulary.
+   Record specific proposed connections to existing pages in `bridges` before
+   retrieval. Include conditions, contrasts and evidence from both sides. Partition the global `queue` by context budget,
+   never partition the page catalog alphabetically to discover pairs. Supply
+   both endpoints, aliases and evidence for each pair. Record approved links
+   and a reasoned `reviews` ledger for all other queued pairs per contract.
+   If interrupted, resume undecided pairs against the same inputs. Review the
    whole batch together, using the final contributions, definitions, existing
    pairs, both ends of proposed relations and selected excerpts. Look beyond
    current neighbors, especially for new pages. Consider what readers need
@@ -140,3 +178,9 @@ source revisions distinct in any cached results.
    claiming success. Report creates, updates, typed pairs, contextual links,
    retained source-only material, unresolved checks, pending mirrors, isolated
    pages, exclusions, failed application checks and tensions. Remind the owner to review and commit the changes.
+
+
+After the last source, inspect the combined graph for isolated pages,
+overlapping answers, missing cross-source links and unresolved disagreements.
+Report findings with the per-source checkpoints. Avoid automatic merges,
+forced links or an unsolicited UNIFY pass.

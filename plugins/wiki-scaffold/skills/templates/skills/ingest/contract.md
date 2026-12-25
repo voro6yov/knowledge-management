@@ -7,6 +7,21 @@ edited into the same relative directories beside the plan, as **regular files**.
 Keep the unlinked drafts for amendments. Never use links to live files.
 The plan and review notes are temporary working data, not wiki metadata.
 
+## Ordered source batches
+
+After identifying source boundaries, put the admitted inputs in a separate
+scratch JSON file, for example
+`{"inputs":[["book-b","ch1"],["book-a","ch1"],["book-b","ch2"]]}`.
+Run `python3 "$helper" schedule "$inputs"` from the wiki root. Source and
+part IDs are stable strings. Include revision or range when it distinguishes
+inputs. The result groups exact duplicate parts once and preserves first
+appearance. Here the first plan covers both chapters of book-b. Only after
+its verification does book-a get a new plan and catalog.
+
+Default plans contain exactly one source. The explicit override `"mode":"joint"`
+is reserved for a user-requested combined integration. Running extraction in
+parallel does not need this override. Each plan has its own scratch directory.
+
 ## JSON contract
 
 Build one plan progressively. These are field shapes, with one illustrative
@@ -25,8 +40,10 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
     "checks": [["s1.u1", "p. 4", "When to seal", "water-storage", "Seal containers before transport."]]
   }],
   "relations": [],
+  "bridges": [],
   "routes": [["s1.u1", "water-storage", "page", "How should water be stored?"]],
   "mirrors": {},
+  "reviews": [],
   "links": []
 }
 ```
@@ -46,6 +63,10 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
   qualifiers in the contribution. Record relations as
   `[unitID, proposed meaning, unitID, supporting locator or passage]`.
   A proposed meaning need not be a registered verb yet.
+- For a synthesis proposal involving an earlier page use
+  `bridges: [[affectedSlug, existingSlug, evidenceAndReason]]` after routing.
+  Both endpoints must exist in the overlaid catalog. Like unit relations
+  these proposals enter review even without lexical overlap. No automatic link.
 - Extract checks as `[unitID, locator, required detail, target, quote]`.
   Leave the last two strings empty until synthesis. Multiple checks may
   protect different details of one unit. Every unit needs a check.
@@ -62,7 +83,15 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
   Use `typed` and the exact verb, or `context` and an empty verb. Keep each
   excerpt literal. Use a unique unlinked plain-text phrase in What it is for
   a context anchor. Do not put links over headings, code, tables or markup.
-  Keep decisions to defer, internalize or use a map in the review notes.
+- Set `reviews` only after relationship review. Record each remaining
+  queued pair as `[slug, otherSlug, action, reason]`. Use `keep` for an existing
+  link, `reject` for insufficient evidence, `defer` with the missing evidence,
+  or `map` with the planned map and reader task. The helper does not create
+  maps. A new link in `links` already counts as its decision. Use an empty
+  list when no other decisions remain. Never auto-fill rejections.
+- For batch extraction retain aliases and relation evidence per input. Use
+  stable unit IDs across workers. Preserve unresolved and internal relations
+  in the review notes. Do not invent aliases or require a link per page.
 
 ## Commands in order
 
@@ -72,11 +101,21 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
 2. `python3 "$helper" candidates "$plan"` reads completed routes, checks and
    unlinked drafts overlaid on the catalog. It checks provenance and coverage,
    projects relation endpoints, and returns filed definitions, selected
-   candidates with excerpts, and existing pairs. Join with the staged
+   candidates with excerpts, existing pairs and a global `queue`. Each row is
+   `[slug, otherSlug, reasons, excerpt, otherExcerpt]`. The queue includes
+   new-to-new pairs even when the external candidates dictionary is empty.
+   Split queue rows only after global retrieval. Keep both endpoints together.
+   Checkpoint decisions by unordered pair and input revision. Join with the staged
    contributions and the unit ledger for the single relationship review.
+   For a large run also use `candidates "$plan" --packet-chars 24000` to stream
+   one JSON array per line. Each record contains both endpoints (slug, kind,
+   summary, excerpt) and proposal reasons. Adjust the character budget for
+   your context. Only consume a successful run. Consult the full ledger
+   for unresolved and internal relations and reopen the evidence as needed.
 3. `python3 "$helper" wire "$plan"` validates accepted pairs together and
    edits **only scratch concept drafts**, including reciprocal endpoints.
    Run once on clean unlinked drafts with all original typed rows preserved.
+   Missing, duplicate or unexplained decisions fail wire, check and verify.
    Restore the unlinked snapshot before revising decisions. No automatic map edits.
 4. `python3 "$helper" check "$plan"` rechecks routed coverage, source
    references, anchors and mirrors before the gate. Resolve errors and rerun.

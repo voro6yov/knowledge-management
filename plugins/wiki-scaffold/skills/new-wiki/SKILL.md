@@ -86,7 +86,7 @@ returns a tree + summary. Relay that summary.
 
 Prove the ontology on contact before declaring done:
 
-1. File the Phase-1 **samples** as one batch. Read the newly copied
+1. File the Phase-1 **samples** one source at a time, grouping its chapters. Read the newly copied
    `.agents/skills/ingest/SKILL.md` directly and follow its default workflow
    with the generated schema and conventions. Run its helper from the wiki
    root. The copied slash command may be unavailable in this session.
