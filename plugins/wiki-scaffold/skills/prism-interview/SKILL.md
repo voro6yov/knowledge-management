@@ -178,6 +178,7 @@ sample makes live; take the default otherwise.
 - **Mechanism:** OPUC — type the work by **scope** (bounded vs open) × **realm**
   (homogeneous vs heterogeneous) to pick the **operations** (skills) the wiki needs.
   - *ingest* + *query* — always.
+  - *evaluate* — include read-only evaluation of answer quality and evidence loss.
   - *lint* (= **alignment**, static consistency) — whenever the graph should stay
     reciprocal/orphan-free. Default on.
   - *unify* / *maps* (= **interoperability**, cross-domain co-evolution) — only when the

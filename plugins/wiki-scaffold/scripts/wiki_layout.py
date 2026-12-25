@@ -6,7 +6,7 @@ from pathlib import Path
 
 IMPORT = "@AGENTS.md"
 REQUIRED = {"conventions", "ingest", "query"}
-OPTIONAL = {"lint", "unify"}
+OPTIONAL = {"lint", "unify", "evaluate"}
 
 
 def inspect(root):

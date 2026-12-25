@@ -38,7 +38,7 @@ top-level keys are an error (catch typos early). `spec_version` pins the shape.
 | `frontmatter` | map<page_type → list<string>> | yes | — | Ordered frontmatter field names per page type. |
 | `maturity_scheme` | list<string> | no | `[seedling, growing, evergreen]` | Nonempty, distinct states. The first initializes new pages. |
 | `unify_maturities` | list<string> | no | see below | Nonempty subset of allowed states, only with `unify`. |
-| `operations` | list<string> | yes | — | Subset of `[ingest, query, lint, unify]`. Must contain `ingest` and `query`. |
+| `operations` | list<string> | yes | — | Subset of `[ingest, query, evaluate, lint, unify]`. Must contain `ingest` and `query`. Include `evaluate` in new scaffolds. Older specs remain valid. |
 | `naming` | string | no | `kebab-slug` | Filename scheme: `kebab-slug` or `id-prefixed` (e.g. `ADR-007-...`). |
 | `seed_concepts` | list<object> | no | `[]` | Pages to write on scaffold (Stage 2). See *seed_concept*. |
 | `examples` | list<string> | no | `[]` | 1–2 `seed_concepts` names rendered as fuller worked examples in the conventions. |
@@ -76,7 +76,7 @@ The scaffolder aborts with a single `ERROR: ...` line if any fails:
 
 1. `wiki_name` is kebab-case (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`).
 2. `page_types` includes both `concept` and `source`.
-3. `operations` includes both `ingest` and `query`; every entry ∈ `{ingest,query,lint,unify}`.
+3. `operations` includes both `ingest` and `query`; every entry ∈ `{ingest,query,evaluate,lint,unify}`.
 4. `unify ∈ operations ⟹ maps/` is created and `map ∈ page_types` (interoperability needs a
    home) — else warn and add `map`.
 5. Every `relationship` is exactly symmetric **xor** has an `inverse` (never both, never
@@ -141,7 +141,7 @@ relationships:
 frontmatter:
   concept: [type, kind, tags, sources, maturity]
   source:  [type, medium, title, year, rating, tags]
-operations: [ingest, query, lint]
+operations: [ingest, query, evaluate, lint]
 seed_concepts:
   - {name: braising, kind: technique, definition: Slow moist-heat cooking of seared food in a little liquid.}
   - {name: emulsification, kind: technique, definition: Forcing two immiscible liquids into a stable suspension.}
@@ -178,7 +178,7 @@ frontmatter:
   map:     [type, tags]
 maturity_scheme: [proposed, accepted, superseded]
 unify_maturities: [accepted]
-operations: [ingest, query, lint, unify]
+operations: [ingest, query, evaluate, lint, unify]
 naming: kebab-slug
 seed_concepts:
   - {name: ledger-service, kind: component, definition: Append-only record of money movements.}

@@ -63,7 +63,7 @@ Kinds        <k1> — <when>; <k2> — <when>; …            (≤5; cut if rich
 Relations    specializes↔generalizes, requires↔required-by, trades off against, …
 Frontmatter  <actual field list for each type, including source>
 Maturity     <allowed states, initial value, eligible states if unify is enabled>
-Operations   ingest, query, lint[, unify]
+Operations   ingest, query, evaluate, lint[, unify]
 Seed pages   <n> concepts from your samples: <a>, <b>, …
 
 Reply `scaffold` to build this, or amend (e.g. "drop kind X, add relation Y, rename Z").

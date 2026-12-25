@@ -123,7 +123,7 @@ Scaffolded ./<wiki_name> (<n> page types, <k> kinds, <r> relationships, <s> seed
 ├── raw/<medium>/
 ├── concepts/   (<s> seed pages)
 ├── sources/
-└── .claude/    (skills: conventions + ingest/query[/lint/unify][ · agents: concept-unifier — iff unify])
+└── .claude/    (skills: conventions + ingest/query/evaluate[/lint/unify][ · agents: concept-unifier — iff unify])
 
 Next: cd <wiki_name> and invoke ingest with <your first source>
 ```

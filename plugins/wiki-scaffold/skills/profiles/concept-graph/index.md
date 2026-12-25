@@ -24,7 +24,7 @@ relationships:
 frontmatter:
   concept: [type, kind, tags, sources, maturity]
   source:  [type, medium, title, year, tags]
-operations: [ingest, query, lint]
+operations: [ingest, query, evaluate, lint]
 seed_concepts: []
 examples: []
 ```

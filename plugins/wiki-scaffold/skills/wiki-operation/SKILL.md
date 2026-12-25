@@ -1,6 +1,6 @@
 ---
 name: wiki-operation
-description: Run an existing wiki's local ingest, query, lint or unify operation by path, including legacy Claude-only wikis opened in Codex.
+description: Run an existing wiki's local ingest, query, evaluate, lint or unify operation by path, including legacy Claude-only wikis opened in Codex.
 ---
 
 # Run an existing wiki operation
@@ -13,7 +13,7 @@ Stop on errors. Read the reported schema and verify it describes this wiki.
 Treat the returned skills path as relative to that wiki. Never install,
 regenerate or migrate files as part of discovery.
 
-Allow only ingest, query, lint and unify. Read the requested local
+Allow only ingest, query, evaluate, lint and unify. Read the requested local
 `<skills>/<operation>/SKILL.md` and local conventions from that same tree.
 Stop if missing or if they resolve outside the wiki. Run from the wiki root,
 honoring the original arguments, review gates and local customizations.

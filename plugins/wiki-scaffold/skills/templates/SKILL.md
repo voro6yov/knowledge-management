@@ -33,6 +33,7 @@ its own path), then copies from `<templates_dir>/skills` and `<templates_dir>/ag
 ├── skills/
 │   ├── ingest/{index.md,contract.md,review.md,ingest.py}
 │   ├── query/index.md
+│   ├── evaluate/{index.md,contract.md,evaluate.py}
 │   ├── lint/index.md
 │   ├── unify/{index.md,concept-unifier.md}
 │   └── conventions/
@@ -54,7 +55,7 @@ registers them. They become `SKILL.md` on copy (see rename rule).
 ## Copy procedure (the scaffolder runs this)
 
 1. **Select** by the spec's `operations`:
-   - `ingest`, `query` — always.
+   - `ingest`, `query`, `evaluate` — always. Include evaluate in the generated operations list.
    - `lint` — iff `lint ∈ operations`.
    - `unify` — iff `unify ∈ operations` (and copy the `concept-unifier` agent with it).
    - `conventions/` (umbrella + all themes) — always, **in full** (the umbrella's catalog
@@ -63,10 +64,10 @@ registers them. They become `SKILL.md` on copy (see rename rule).
    selected `agents/*.md` → `<wiki>/.claude/agents/`. The only agent is `concept-unifier`,
    copied iff `unify ∈ operations` (see above); a wiki with no `unify` gets no `agents/`.
 3. **Rename entry files** `index.md → SKILL.md` for exactly these top-level skill dirs:
-   `ingest/`, `query/`, `lint/`, `unify/`, `conventions/`. Theme files
+   `ingest/`, `query/`, `evaluate/`, `lint/`, `unify/`, `conventions/`. Theme files
    (`conventions/<theme>/index.md`) **stay `index.md`** — that is already their target name.
 4. **Check** that the ingest directory includes its sibling contract.md, review.md
-   and ingest.py. Keep these filenames unchanged. Check that copied files contain no unresolved double-brace placeholders.
+   and ingest.py. Verify evaluate includes contract.md and evaluate.py. Keep these filenames unchanged. Check that copied files contain no unresolved double-brace placeholders.
    The payload reads schema values from `AGENTS.md` at runtime. No sample page
    is needed, including when both examples and seed concepts are empty.
 

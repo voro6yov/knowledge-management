@@ -33,7 +33,7 @@ frontmatter:
   map:     [type, tags]
 maturity_scheme: [proposed, accepted, superseded]
 unify_maturities: [accepted]
-operations: [ingest, query, lint, unify]
+operations: [ingest, query, evaluate, lint, unify]
 naming: kebab-slug
 seed_concepts: []
 examples: []

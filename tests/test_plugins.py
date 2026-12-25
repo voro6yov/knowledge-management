@@ -61,7 +61,7 @@ class WikiTests(unittest.TestCase):
             (path / "index.md").rename(path / "SKILL.md")
 
     def test_shared(self):
-        self.prepare("lint", "unify")
+        self.prepare("lint", "unify", "evaluate")
         self.run_layout("link")
         self.assertEqual(self.claude.read_text(), "@AGENTS.md\n")
         self.assertEqual(self.run_layout("inspect"),
@@ -72,6 +72,7 @@ class WikiTests(unittest.TestCase):
             self.assertTrue((link / "SKILL.md").samefile(path / "SKILL.md"))
         self.assertTrue((self.links / "conventions/kinds/index.md").is_file())
         self.assertTrue((self.links / "unify/concept-unifier.md").is_file())
+        self.assertTrue((self.links / "evaluate/evaluate.py").is_file())
         self.run_layout("link", False)
 
     def test_minimal(self):
