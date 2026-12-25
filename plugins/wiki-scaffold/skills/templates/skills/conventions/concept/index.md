@@ -59,6 +59,7 @@ states and unresolved source links.
   - **cohesive** — one big idea, usually one source; its links are inputs/relations, not sub-parts. The long body is **earned** — don't cut it; `## Across sources` is a one-line pointer.
   - **cluster** — several sources, no specialization children; fuse their angles into the body, keep one provenance line per source.
   - **hub** — several sources *and* it re-explains child concepts that have their own pages; additionally **delegate** that detail to the child (link + one synthesizing clause), after confirming the detail lives there.
+- **Claim attribution.** Keep each material claim traceable to its source and available locator in the body when shortening the ledger. Preserve scope, numbers, uncertainty and disagreements. Distinguish original evidence, dependent retellings and reviewer interpretation. Repetition alone adds no independent support. Never infer a chapter or strengthen an attribution beyond the evidence.
 - **Lint:** flag an `## Across sources` bullet that runs to a paragraph, recaps a source chapter-by-chapter, or carries cross-source comparison — that's accretion drift; the repair is to lift the synthesis into `## What it is` and reduce the bullet to provenance. When `sources` is declared, flag `#bullets > #sources` (per-chapter ledger). Do **not** flag a long `## What it is` on a developed page — a fuller synthesized body is canonical. This repair is exactly what `/unify` and the `concept-unifier` agent perform.
 
 ### Granularity follows the reader's task

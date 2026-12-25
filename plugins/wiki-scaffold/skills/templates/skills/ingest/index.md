@@ -71,7 +71,15 @@ source revisions distinct in any cached results.
 4. **Synthesize with inline coverage checks.** Reopen each original and
    only the destination pages needed. Work against one evolving staged copy
    per destination across the batch. Check actual fit again. Correct any
-   mistaken routes before continuing. Merge into What it is, keeping conditions
+   mistaken routes before continuing. For each affected answer, identify what
+   changes in the conclusion, conditions or support. Update it in place.
+   If a contribution repeats an adequately supported answer, preserve filing,
+   attribution and coverage without restating the answer. For a correction or
+   withdrawal, check the old claim, its scope and remaining independent support.
+   Preserve relevant history. Hold affected changes for review if support is
+   unclear. Leave unrelated editorial work for a separate, explicitly requested
+   UNIFY. Do not invoke it automatically.
+   Merge into What it is, keeping conditions
    beside claims and earlier evidence intact. Preserve owner voice, record
    tensions, and maintain one thin Across sources entry per source. Stage
    source thesis, precise Coverage, Filed into and any retained detail. Stage
