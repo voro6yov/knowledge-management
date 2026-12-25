@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: Ingest sources sequentially. Extract chapters in parallel when possible, then resolve, synthesize, review and publish once per source. Use --review for a numbered plan before writing.
+description: Ingest sources sequentially. Parallelize only parts of the active source, including during extraction, then resolve, synthesize, review and publish once per source. Use --review for a numbered plan before writing.
 ---
 
 # Ingest knowledge
@@ -25,16 +25,22 @@ source revisions distinct in any cached results.
 
 ## Source order and publication
 
-Default to one complete source per batch. For multiple inputs, identify the
-work each part belongs to and run `schedule` per the contract. Follow the
-requested source order, otherwise first appearance. Group all supplied
-chapters of a book even if other books occur between them. Respect partial
-requests. Never infer that an entire collection is a single source.
-Only use a joint multi-source plan when the user explicitly asks for it.
+Use the persistent queue in [the working contract](contract.md) even for
+one item. Before scheduling, discover boundaries and prior coverage using
+paths, metadata, source pages and logs only. Admit requested ranges, group
+all supplied chapters of a book and preserve requested order or first
+appearance. Resolve duplicates before enqueueing. Never infer that an entire
+collection is a single source. Only an explicit user request for combined
+integration selects joint mode. Permission to use agents or parallelism
+does not select it.
 
-For each scheduled source run **both phases** below. Independent chapter
-extraction can run in parallel within a source when available. Sequential
-extraction has the same boundaries. Collect all admitted parts before routing.
+Run `schedule`, then claim one source with `next`. Run **both phases** for
+that source through successful `verify` before requesting the next one.
+Do not read ahead, inventory, extract, summarize, or dispatch workers for
+later sources. Restrict every worker to parts returned by the current claim.
+Only independent parts within that source may run concurrently. The parent
+alone controls the queue and publication. If interrupted, use `resume`.
+Collect all admitted parts before routing.
 Read the introduction, definitions, later qualifications and conclusions
 together when available. Reconcile conflicting passages and distinguish the
 author's central argument from examples before choosing pages or links.
@@ -45,18 +51,20 @@ and synthesis. Never start the next integration after a failed check or
 partial write. Record verified source IDs and coverage in the working notes.
 On resume reconcile them with the live source pages and log before continuing.
 
-With `--review`, simulate this sequence on an isolated working copy, applying
+With `--review`, run the queue from an isolated working copy, applying
 each checked batch there before planning the next. Present the complete
 ordered plan once. Keep the live wiki unchanged until approval. Recompute
-affected later plans after amendments. Apply approved snapshots in order
-and verify each against the live wiki before advancing.
+affected later plans after amendments. After approval start the live queue in the same
+order. Copy each approved plan and its drafts into the corresponding live
+claim's scratch path. Run `check` there before applying, then `verify` against
+the live wiki before advancing.
 
 ## Phase 1 — Plan outside the wiki
 
 1. **Identify and deduplicate.** Match stable source IDs, original references
    and coverage within the batch and against source pages and log entries.
-   Collapse duplicate inputs. If already covered, ask before re-running that
-   item. Continue independent items. For books use the folder slug, read
+   Collapse duplicate inputs. Ask before re-running already covered items.
+   Leave undecided items out of the schedule. For books use the folder slug, read
    `_meta.md` as metadata only, and extend one source page across chapters.
    Save new evidence under raw/ without overwriting existing material. For
    revisions retain the original, record the changed scope and recompute
@@ -172,9 +180,10 @@ and verify each against the live wiki before advancing.
 3. Update the index once per page. Append a terse two-line log entry per
    ingested source or chapter, headed `## [YYYY-MM-DD] ingest | <title> — <scope>`
    followed by topic and actual counts. No wikilinks or page lists in the log.
-4. Run `verify`. Check index uniqueness, actual source coverage, log entries,
+4. Check index uniqueness, actual source coverage, log entries,
    optional files and resolution of every changed link. Confirm a repeat would
-   recognize the same coverage. Report incomplete writes and repair them before
+   recognize the same coverage. Run `verify` last to advance the queue.
+   Report incomplete writes and repair them before
    claiming success. Report creates, updates, typed pairs, contextual links,
    retained source-only material, unresolved checks, pending mirrors, isolated
    pages, exclusions, failed application checks and tensions. Remind the owner to review and commit the changes.

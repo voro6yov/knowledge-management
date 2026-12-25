@@ -1,5 +1,10 @@
 """Portable, offline helpers for the wiki's staged ingest. Python 3.8+."""
 import argparse
+from contextlib import closing
+import hashlib
+import os
+import sqlite3
+import uuid
 from collections import Counter
 import json
 import math
@@ -410,22 +415,12 @@ def wire(plan, before, docs, folder):
     return {k: v for k, v in result.items() if v != docs[k]}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["schedule", "catalog", "candidates", "wire", "check", "verify"])
-    parser.add_argument("plan", type=Path)
-    parser.add_argument("--packet-chars", type=int, help="Stream candidates as JSONL review packets")
-    args = parser.parse_args()
-    if args.packet_chars is not None and (args.step != "candidates" or args.packet_chars < 1):
-        parser.error("--packet-chars requires candidates and a positive size")
-    root = Path.cwd().resolve()
-    work = args.plan.resolve().parent
-    require(root != work and root not in work.parents and work not in root.parents,
-            "Use a separate private work directory outside the wiki")
-    plan = json.loads(args.plan.read_text(encoding="utf-8"))
-    if args.step == "schedule":
-        print(json.dumps(schedule(plan), ensure_ascii=False))
-        return
+def checkpoint(plan, drafts, sources):
+    data = json.dumps([plan, drafts, sources], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def run_step(args, root, work, plan, active):
     folder = plan.get("concepts", "concepts").rstrip("/")
     source_dir = plan.get("source_dir", "sources").rstrip("/")
     require(folder != source_dir, "Concepts and sources need separate directories")
@@ -482,11 +477,116 @@ def main():
                     require(prior <= current, f"Lost earlier filing: {x}")
                     require(current - prior <= docs.keys(), f"Unknown filing: {x}")
             output = {"concepts": sorted(drafts), "sources": sorted(sources)}
-    print(json.dumps(output, ensure_ascii=False, separators=(",", ":")))
+    if active and args.step in ("check", "verify"):
+        digest = checkpoint(plan, drafts, sources)
+        if args.step == "check":
+            active["checked"] = digest
+        else:
+            require(active.get("checked") == digest, "Run check on these exact drafts before publication")
+    return output
+
+
+def progress(state):
+    if not state:
+        return {"status": "idle"}
+    index = state["verified"]
+    count = len(state["queue"])
+    active = state.get("active")
+    result = {"status": "complete" if index == count else "active" if active else "ready",
+              "verified": index, "total": count, "run": state["run"]}
+    if active:
+        result.update(state["queue"][index], plan=active["plan"], checked="checked" in active)
+    return result
+
+
+def dispatch(args, root, state):
+    step = args.step
+    if step in ("status", "resume"):
+        return progress(state)
+    if step == "abort":
+        require(state and args.run == state["run"], "Supply current --run ID to abort")
+        state.clear()
+        return progress(state)
+    if step == "next":
+        require(state, "Run schedule first")
+        require(not state.get("active"), "Source in progress. Use resume")
+        index = state["verified"]
+        if index < len(state["queue"]):
+            work = Path(state["work"]) / state["run"] / str(index + 1)
+            work.mkdir(mode=0o700, parents=True, exist_ok=True)
+            state["active"] = {"plan": str(work / "plan.json")}
+        return progress(state)
+
+    path = args.plan.resolve()
+    work = path.parent
+    require(root != work and root not in work.parents and work not in root.parents,
+            "Use a separate private work directory outside the wiki")
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if step == "schedule":
+        queue = schedule(plan)
+        if state and not args.restart and queue == state["queue"]:
+            return progress(state)
+        require(not state or state["verified"] == len(state["queue"]),
+                "Unfinished schedule. Use resume")
+        state.update(queue=queue, verified=0, work=str(work), run=uuid.uuid4().hex)
+        return progress(state)
+
+    active = state.get("active")
+    if plan.get("mode") == "joint":
+        require(not state or state["verified"] == len(state["queue"]),
+                "Joint plan blocked by unfinished schedule")
+    else:
+        require(len(plan["sources"]) == 1, "Use schedule and verify one source at a time")
+        require(active, "Run schedule and next first")
+        current = state["queue"][state["verified"]]
+        source = plan["sources"][0]
+        require(source["id"] == current["id"] and source.get("parts") == current["parts"],
+                "Plan must match the active source and all scheduled parts")
+        require(str(path) == active["plan"], "Use the active plan path from resume")
+    result = run_step(args, root, work, plan, active)
+    if active and step == "verify":
+        state["verified"] += 1
+        del state["active"]
+        result["progress"] = progress(state)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    controls = {"next", "status", "resume", "abort"}
+    parser.add_argument("step", choices=sorted(controls | {"schedule", "catalog", "candidates",
+                                                          "wire", "check", "verify"}))
+    parser.add_argument("plan", type=Path, nargs="?")
+    parser.add_argument("--run", help="Confirm the run ID for abort")
+    parser.add_argument("--restart", action="store_true", help="Repeat a completed schedule")
+    parser.add_argument("--packet-chars", type=int, help="Stream candidates as JSONL review packets")
+    args = parser.parse_args()
+    if (args.step in controls) != (args.plan is None):
+        parser.error("Supply a JSON path only for schedule or a plan step")
+    if args.restart and args.step != "schedule":
+        parser.error("--restart requires schedule")
+    if args.packet_chars is not None and (args.step != "candidates" or args.packet_chars < 1):
+        parser.error("--packet-chars requires candidates and a positive size")
+    root = Path.cwd().resolve()
+    # A single transaction serializes competing clients, including different scratch paths.
+    home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    directory = home / "wiki-scaffold"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    key = hashlib.sha256(os.fsencode(root)).hexdigest()
+    with closing(sqlite3.connect(str(directory / (key + ".sqlite3")), timeout=15)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS ingest (id INTEGER PRIMARY KEY, state TEXT)")
+        row = db.execute("SELECT state FROM ingest WHERE id=1").fetchone()
+        state = json.loads(row[0]) if row else {}
+        output = dispatch(args, root, state)
+        if args.step in ("schedule", "next", "check", "verify", "abort"):
+            db.execute("INSERT OR REPLACE INTO ingest VALUES (1, ?)", (json.dumps(state),))
+    if output is not None:
+        print(json.dumps(output, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, TypeError, KeyError, OSError) as exc:
+    except (ValueError, TypeError, KeyError, OSError, sqlite3.Error) as exc:
         sys.exit(f"Ingest: {exc}")

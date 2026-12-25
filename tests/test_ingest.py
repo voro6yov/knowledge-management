@@ -1,5 +1,7 @@
 """Exercise the copied skill, including scratch-only review and local schema variants."""
 import json
+import os
+from unittest.mock import patch
 from pathlib import Path
 import shutil
 import subprocess
@@ -21,6 +23,9 @@ class IngestTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="wiki ingest ")
         self.addCleanup(tmp.cleanup)
+        state = patch.dict(os.environ, XDG_STATE_HOME=str(Path(tmp.name) / "state"))
+        state.start()
+        self.addCleanup(state.stop)
         self.wiki = Path(tmp.name) / "live"
         self.work = Path(tmp.name) / "scratch"
         self.skill = self.wiki / ".agents/skills/ingest"
@@ -56,9 +61,12 @@ class IngestTests(unittest.TestCase):
                          links=[["storage", "typed", "protects", "jars", "Seal jars.", "Glass jars", "seal"],
                                 ["storage", "context", "", "heat", "Avoid heat", "Heat exposure", "caution"]])
 
-    def cli(self, mode, error=None):
-        self.plan.write_text(json.dumps(self.data))
-        result = subprocess.run([sys.executable, "-B", self.script, mode, self.plan],
+    def cli(self, mode, error=None, *options):
+        args = [sys.executable, "-B", self.script, mode]
+        if mode not in ("next", "status", "resume", "abort"):
+            self.plan.write_text(json.dumps(self.data))
+            args.append(self.plan)
+        result = subprocess.run([*args, *options],
                                 cwd=self.wiki, text=True, capture_output=True)
         if error:
             self.assertNotEqual(result.returncode, 0)
@@ -289,20 +297,56 @@ class IngestTests(unittest.TestCase):
         del self.data["mode"]
         self.cli("catalog", "verify one source")
         self.data = {"inputs": [["z", "1"], ["a", "1"], ["z", "2"], ["z", "1"]]}
-        self.assertEqual(self.cli("schedule"), [{"id": "z", "parts": ["1", "2"]},
-                                                {"id": "a", "parts": ["1"]}])
+        ready = self.cli("schedule")
+        self.assertEqual(ready["total"], 2)
+        first = self.cli("next")
+        self.assertEqual((first["id"], first["parts"]), ("z", ["1", "2"]))
+        self.assertEqual(self.cli("schedule"), first)
+        self.cli("next", "Source in progress")
         self.data["inputs"].append(["a", ""])
         self.cli("schedule", "Invalid source")
+        self.data = {"inputs": [["a", "1"]]}
+        self.cli("schedule", "Unfinished schedule", "--restart")
+        self.assertEqual(self.cli("resume"), first)
+        self.cli("abort", "current --run", "--run", "stale")
+        self.assertEqual(self.cli("abort", None, "--run", first["run"])["status"], "idle")
+
+    def test_concurrent_next_and_other_plans_are_blocked(self):
+        joint = self.data
+        self.data = {"inputs": [["a", "1"], ["b", "1"]]}
+        self.cli("schedule")
+        children = [subprocess.Popen([sys.executable, "-B", self.script, "next"],
+                                     cwd=self.wiki, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                    for _ in range(2)]
+        results = [child.communicate() for child in children]
+        self.assertEqual(sorted(child.returncode for child in children), [0, 1])
+        self.assertIn(b"Source in progress", b"".join(err for _, err in results))
+        self.data = joint
+        self.cli("catalog", "Joint plan blocked")
+        self.data = {"sources": [{"id": "b", "parts": ["1"]}]}
+        for step in ("catalog", "candidates", "wire", "check", "verify"):
+            self.cli(step, "active source")
+        self.data = {"sources": [{"id": "a", "parts": ["2"]}]}
+        self.cli("catalog", "all scheduled parts")
+        self.data["sources"][0]["parts"] = ["1"]
+        self.cli("catalog", "active plan path")
 
     def test_verified_book_is_available_to_next_book(self):
         self.jar.unlink()
         self.heat.unlink()
-        for d in ("ideas", "notes"):
-            for f in (self.work / d).glob("*.md"):
-                f.unlink()
+        schedule = {"inputs": [["alpha", "1"], ["beta", "1"], ["alpha", "2"]]}
+        self.data = schedule
+        inputs = self.plan
+        self.cli("schedule")
         for book, page, facts in [("alpha", "seal", ["Close lid.", "Inspect gasket."]),
                                   ("beta", "weather", ["Rain damages contents."])]:
-            source = dict(id=book, inventory=[], units=[], checks=[])
+            active = self.cli("next")
+            self.assertEqual(active["id"], book)
+            self.plan = Path(active["plan"])
+            self.work = self.plan.parent
+            for d in ("ideas", "notes"):
+                (self.work / d).mkdir()
+            source = dict(id=book, parts=active["parts"], inventory=[], units=[], checks=[])
             self.data = dict(concepts="ideas", source_dir="notes", sources=[source],
                              routes=[], relations=[], links=[], reviews=[], mirrors={"related": "related"})
             for i, fact in enumerate(facts):
@@ -326,13 +370,31 @@ class IngestTests(unittest.TestCase):
                 self.data["links"] = [[page, "typed", "related", "seal", facts[0],
                                        "Close lid.", "Protect contents against rain"]]
             self.cli("wire")
+            self.cli("verify", "differ")
             self.cli("check")
+            self.cli("verify", "differ")
+            self.cli("next", "Source in progress")
             for d in ("ideas", "notes"):
                 shutil.copytree(self.work / d, self.wiki / d, dirs_exist_ok=True)
+            draft = self.work / f"ideas/{page}.md"
+            live = self.wiki / f"ideas/{page}.md"
+            original = draft.read_text()
+            for path in (draft, live):
+                path.write_text(original + "\n")
+            self.cli("verify", "exact drafts")
+            for path in (draft, live):
+                path.write_text(original)
+            self.data["extra"] = "changed"
+            self.cli("verify", "exact drafts")
+            del self.data["extra"]
+            self.cli("next", "Source in progress")
+            self.assertTrue(self.cli("resume")["checked"])
             self.cli("verify")
-            for d in ("ideas", "notes"):
-                for f in (self.work / d).glob("*.md"):
-                    f.unlink()
+            self.cli("verify", "schedule and next")
+        self.assertEqual(self.cli("next")["status"], "complete")
+        self.plan, self.data = inputs, schedule
+        self.assertEqual(self.cli("schedule")["verified"], 2)
+        self.assertEqual(self.cli("schedule", None, "--restart")["verified"], 0)
         seal = (self.wiki / "ideas/seal.md").read_text()
         self.assertIn("Inspect gasket.", seal)
         self.assertIn("[[ideas/weather]]", seal)

@@ -12,15 +12,39 @@ The plan and review notes are temporary working data, not wiki metadata.
 After identifying source boundaries, put the admitted inputs in a separate
 scratch JSON file, for example
 `{"inputs":[["book-b","ch1"],["book-a","ch1"],["book-b","ch2"]]}`.
-Run `python3 "$helper" schedule "$inputs"` from the wiki root. Source and
-part IDs are stable strings. Include revision or range when it distinguishes
-inputs. The result groups exact duplicate parts once and preserves first
-appearance. Here the first plan covers both chapters of book-b. Only after
-its verification does book-a get a new plan and catalog.
+Use stable strings including revision or range when relevant. Parts may
+be relative paths. Keep the input file in a private, durable scratch directory
+outside the wiki until completion. Run from the same wiki root throughout.
 
-Default plans contain exactly one source. The explicit override `"mode":"joint"`
-is reserved for a user-requested combined integration. Running extraction in
-parallel does not need this override. Each plan has its own scratch directory.
+1. `python3 "$helper" schedule "$inputs"` persists the queue. It groups parts
+   by source in first appearance order, removing exact duplicates. Repeating
+   the same schedule returns progress. Use `--restart` only for an intended
+   repeat after completion. A different schedule cannot replace unfinished work.
+2. `python3 "$helper" next` atomically claims one source and returns its
+   `id`, ordered `parts` and absolute `plan` path. Stop on `complete`.
+   Use that exact path for the commands below. Here only book-b ch1 and ch2
+   may be read and extracted, optionally in parallel. No work on book-a
+   until book-b is published and verified. Never give workers the collection.
+3. Run the plan commands below. Successful `check` records the plan and
+   draft digest. Publish those exact drafts. Only successful `verify` advances
+   the queue. A failed command leaves the source active. Repair and recheck
+   before retrying. Then return to step 2.
+4. `python3 "$helper" status` reports progress. After interruption use
+   `python3 "$helper" resume` to retrieve the existing claim without advancing.
+   Confirm the previous worker has stopped. Reconcile scratch and live pages
+   before continuing. For ready queues use `next`. Never skip partial writes.
+   To abandon a run intentionally after reconciling changes, use
+   `python3 "$helper" abort --run RUN_ID`. This clears queue state only.
+
+SQLite stores one queue per resolved wiki root under
+`$XDG_STATE_HOME/wiki-scaffold` (default `~/.local/state/wiki-scaffold`).
+Keep the same machine, user and state directory across clients. If the
+queue is unavailable, stop and report it. Never switch directories to
+bypass a claim. The helper gates plan operations, not external file reads.
+
+Only an explicitly requested combined integration uses a standalone plan
+with `"mode":"joint"` outside the queue. This is blocked during a run.
+Parallel chapter extraction within a source uses the normal queue.
 
 ## JSON contract
 
@@ -35,6 +59,7 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
   "source_dir": "sources",
   "sources": [{
     "id": "field-notes",
+    "parts": ["chapter-1"],
     "inventory": [["p. 4", "When to seal", ""]],
     "units": [["s1.u1", "p. 4", "Water storage", "Seal containers before transport.", ["sealed storage"]]],
     "checks": [["s1.u1", "p. 4", "When to seal", "water-storage", "Seal containers before transport."]]
@@ -48,6 +73,7 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
 }
 ```
 
+- For queued plans copy the exact claimed `id` and `parts` into the sole source.
 - Before summarizing, inventory the original as one or more
   `[locator, required detail, exclusion reason]` rows per source. Use a
   unique locator and detail pair for each item. Multiple details can share
