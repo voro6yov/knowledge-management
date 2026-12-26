@@ -23,6 +23,16 @@ delegation or fixed number of model calls is required. When launching Claude
 Code for this workflow, use effort high or higher. Keep model, effort and
 source revisions distinct in any cached results.
 
+## Connect evidence during synthesis
+
+Within the active source, connect definitions to uses, methods to measured outcomes
+and scope, and rules to exceptions. Look across chapters, check both locations,
+and explain the relationship in the relevant section. Retain units, attribution
+and limitations. Never infer a measurement or a guarantee from a worked example.
+Experimental companion links (F) are off by default, regardless of source
+length. Only if the user explicitly requests F, run the [companion review](contract.md#companion-review)
+before freezing paragraph checks. Respect existing link rules.
+
 ## Source order and publication
 
 Use the persistent queue in [the working contract](contract.md) even for
@@ -111,6 +121,19 @@ the live wiki before advancing.
    per destination across the batch. Check actual fit again. Correct any
    mistaken routes before continuing. For each affected answer, identify what
    changes in the conclusion, conditions or support. Update it in place.
+   Read the actual earlier body, not just the catalog abstract. Use one
+   practical subquestion per section. Write a complete explanation in natural
+   paragraphs. Keep a rule with its inputs, units, procedure, scope, exception
+   and example where available. Name the author when a conclusion is disputed.
+   Never render one paragraph per extraction ID by default. Multiple inventory
+   details can share one passage. Preserve the distinction between the source's
+   promise, what its code does, and a reviewer's counterexample.
+   Bind the finished paragraphs to the source's checks via `explanations`
+   in the contract. Before drafting, identify exact literals that must survive
+   in `preserve`. Compare qualifications, exceptions and causality to the
+   source even if every literal matches. When rewriting an earlier explanation
+   recheck its cited statements too. Record significant omissions or unresolved
+   contradictions explicitly. Do not use the unit text as its own proof.
    If a contribution repeats an adequately supported answer, preserve filing,
    attribution and coverage without restating the answer. For a correction or
    withdrawal, check the old claim, its scope and remaining independent support.

@@ -86,3 +86,43 @@ class EvaluationTests(unittest.TestCase):
         r = summarize(self.data)["runs"]["base"]
         self.assertEqual(r["citations"]["T1"], {"total": 3, "unresolved": ["missing"]})
         self.assertEqual(r["points"], 0)
+
+class LocationTests(unittest.TestCase):
+    def test_nearest_complete_alternative(self):
+        docs = dict(wiki={"a":"seen", "b":"near", "c":"far", "d":"other"},
+                    retrieved={"a":"seen"})
+        grade = dict(evidence_sets=[["a","b","c"],["d"]],
+                     positions={"a":["p","one",2],"b":["p","two",4],
+                                "c":["p","one",8],"d":["q","one",1]})
+        location = api["evidence_location"]
+        self.assertEqual(location(grade,docs,"unknown"), "same_section")
+        grade["positions"]["c"][1] = "two"
+        self.assertEqual(location(grade,docs,"unknown"), "same_page")
+        grade["evidence_sets"] = [["d"]]
+        self.assertEqual(location(grade,docs,"unknown"), "other_page")
+        grade["evidence_sets"].append(["a","b"])
+        self.assertEqual(location(grade,docs,"unknown"), "nearby")
+        docs["retrieved"]["b"] = "near"
+        self.assertEqual(location(grade,docs,"unknown"), "present")
+        del grade["positions"]["b"]
+        docs["retrieved"]["b"] = "truncated"
+        self.assertEqual(location(grade,docs,"unknown"), "unknown")
+        with self.assertRaises(ValueError):
+            location(dict(evidence_sets=[["absent"]]),docs,"unknown")
+
+    def test_literal_repeat_is_reviewed_without_rescoring(self):
+        data = json.loads((SKILL/"contract.md").read_text().split("```json\n")[1].split("```")[0])
+        grade = data["runs"]["base"]["cases"]["T1"]["grades"][0]
+        grade["unit_text"] = grade["trace"]["wiki"]["quote"]
+        row = summarize(data)["runs"]["base"]["details"]["T1"][0]
+        self.assertTrue(row["verbatim_unit"] and row["review"])
+        self.assertEqual(row["score"], 0)
+        report = api["markdown"](summarize(data))
+        self.assertIn("Wiki quote repeats", report)
+
+    def test_no_retrieval_has_no_distance(self):
+        grade = dict(evidence_sets=[["a"]], positions={"a": ["p", "one", 1]})
+        docs = dict(wiki={"a": "known"}, retrieved={})
+        self.assertEqual(api["evidence_location"](grade, docs, "retrieval"), "unknown")
+        for loss, expected in [("source", "source_gap"), ("ingest", "source_only")]:
+            self.assertEqual(api["evidence_location"]({}, docs, loss), expected)

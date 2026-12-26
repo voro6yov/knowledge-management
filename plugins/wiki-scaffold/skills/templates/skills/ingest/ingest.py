@@ -299,10 +299,59 @@ def audit_review(plan, docs, folder):
     require(not pending - seen, f"Unreviewed relationships: {sorted(pending - seen)[:10]}")
 
 
+def bind_explanations(checks, paragraphs):
+    """Bind numbered inventory checks to final prose, allowing many checks per paragraph."""
+    targets = {}
+    for row in paragraphs:
+        target, body, indices = row
+        require(isinstance(body, str) and body.strip() and "\n\n" not in body
+                and not body.lstrip().startswith("#"), "Expected one explanation paragraph")
+        require(isinstance(indices, list) and indices, "Empty explanation group")
+        for i in indices:
+            require(type(i) is int and 0 <= i < len(checks) and i not in targets,
+                    f"Invalid or duplicate check index: {i}")
+            require(target == checks[i][3], f"Explanation filed elsewhere: {i}")
+            targets[i] = body
+    require(len(targets) == len(checks), "Missing explanation checks")
+    return [list(row[:4]) + [targets[i]] for i, row in enumerate(checks)]
+
+
+def contains_literal(text, value):
+    """Match a protected phrase without accepting a token or decimal substring."""
+    left = r"(?<!\w)" if value[0].isalnum() or value[0] == "_" else ""
+    right = r"(?!\w)" if value[-1].isalnum() or value[-1] == "_" else ""
+    if value[0].isdigit():
+        # A hyphen within a date or identifier is not a unary sign.
+        left += r"(?<!\d\.)(?<!(?<!\w)[−-])"
+        if "." not in value:
+            left += r"(?<!\d,)"
+    if value[-1].isdigit():
+        right += r"(?!\.\d)" if "." in value else r"(?![.,]\d)"
+    return re.search(left + re.escape(value) + right, text) is not None
+
+
+def audit_synthesis(item):
+    """Verify final bindings and exact details. Semantic review remains with the author."""
+    if "explanations" not in item:  # Legacy plans only carry literal checks.
+        require(not item.get("preserve"), "Protected details require explanations")
+        return
+    checks = item["checks"]
+    require(bind_explanations(checks, item["explanations"]) == checks,
+            "Explanation differs from final check")
+    for i, detail, literals in item.get("preserve", []):
+        require(type(i) is int and 0 <= i < len(checks) and isinstance(detail, str)
+                and detail.strip() and isinstance(literals, list) and literals,
+                "Invalid protected detail")
+        for value in literals:
+            require(isinstance(value, str) and value.strip() and contains_literal(checks[i][4], value),
+                    f"Missing protected detail in check {i}: {detail}")
+
+
 def coverage(plan, docs, sources, folder, source_dir):
     units, checks, routes = resolve(plan, docs)
     for item in plan["sources"]:
         slug = item["id"]
+        audit_synthesis(item)
         scope = section(sources[slug], "Coverage")
         require(scope, f"Missing Coverage: {slug}")
         for location, detail, reason in item["inventory"]:

@@ -398,3 +398,39 @@ class IngestTests(unittest.TestCase):
         seal = (self.wiki / "ideas/seal.md").read_text()
         self.assertIn("Inspect gasket.", seal)
         self.assertIn("[[ideas/weather]]", seal)
+
+class SynthesisTests(unittest.TestCase):
+    def test_binding_and_protected_details(self):
+        import runpy
+        helper = runpy.run_path(str(PAYLOAD / "ingest/ingest.py"))
+        base = [["u1", "p1", "sample", "test", ""], ["u2", "p2", "exception", "test", ""]]
+        para = "Try 20 samples unless the batch is smaller."
+        groups = [["test", para, [0, 1]]]
+        checks = helper["bind_explanations"](base, groups)
+        item = dict(checks=checks, explanations=groups,
+                    preserve=[[1, "limit", ["unless the batch is smaller"]]])
+        helper["audit_synthesis"](item)
+        self.assertEqual(checks[0][-1], checks[1][-1])
+        self.assertEqual(base[0][-1], "")
+        item["preserve"].append([0, "sample size", ["200 samples"]])
+        with self.assertRaisesRegex(ValueError, "protected"):
+            helper["audit_synthesis"](item)
+        for bad in [[["test", para, [0]]], [["test", para, [0, 0]]],
+                    [["other", para, [0, 1]]], [["test", "", [0, 1]]]]:
+            with self.assertRaises(ValueError):
+                helper["bind_explanations"](base, bad)
+
+    def test_protected_token_boundaries_and_legacy(self):
+        import runpy
+        api = runpy.run_path(str(PAYLOAD / "ingest/ingest.py"))
+        match = api["contains_literal"]
+        for bad in ("20 samples", "12 samples", "2.5", "0.2", "2,000", "-2", "−2"):
+            self.assertFalse(match(bad, "2"), bad)
+        self.assertFalse(match("maxCountExtra", "maxCount"))
+        self.assertTrue(match("The limit is 2.", "2"))
+        self.assertTrue(match("Change: −2.5%.", "−2.5%"))
+        self.assertTrue(match("GLM-5.1", "5.1"))
+        self.assertTrue(match("4.9,5.7,7.6", "5.7"))
+        api["audit_synthesis"]({"checks": []})
+        with self.assertRaisesRegex(ValueError, "require explanations"):
+            api["audit_synthesis"]({"checks": [], "preserve": [[0, "number", ["2"]]]})

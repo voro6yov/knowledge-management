@@ -47,6 +47,59 @@ def trace(steps, docs):
     return loss, states[-1] == "yes" and loss in FAILURES[:-1]
 
 
+def evidence_location(grade, docs, loss):
+    """Locate annotated sets independently of correctness or the first-loss trace."""
+    options = grade.get("evidence_sets")
+    if options is None:
+        return {"ingest": "source_only", "source": "source_gap"}.get(loss, "unknown")
+    require(isinstance(options, list) and options, "Expected evidence alternatives")
+    positions = grade.get("positions", {})
+    require(isinstance(positions, dict), "Invalid positions")
+    for key, pos in positions.items():
+        require(key in docs["wiki"] or key in docs["retrieved"], "Unknown passage position")
+        require(isinstance(pos, list) and len(pos) == 3 and text(pos[0])
+                and isinstance(pos[1], str) and type(pos[2]) is int and pos[2] >= 0,
+                "Expected page, section and ordinal")
+    levels = ("present", "nearby", "same_section", "same_page", "other_page", "unknown")
+    retrieved = docs["retrieved"]
+
+    def distance(key):
+        if key in retrieved and docs["wiki"][key] in retrieved[key]:
+            return 0
+        if not retrieved or key not in positions or not retrieved.keys() <= positions.keys():
+            return 5
+        page, heading, number = positions[key]
+        same = [positions[r] for r in retrieved if positions[r][0] == page]
+        if not same:
+            return 4
+        if any(abs(i - number) <= 3 for _, _, i in same):
+            return 1
+        return 2 if heading and any(h == heading for _, h, _ in same) else 3
+
+    scores = []
+    for group in options:
+        require(isinstance(group, list) and group and all(text(k) for k in group)
+                and set(group) <= docs["wiki"].keys(), "Unknown wiki evidence")
+        scores.append(max(map(distance, group)))
+    return levels[min(scores)]
+
+
+def dimensions(grade):
+    review = grade.get("dimensions")
+    if review is None:
+        return []
+    fields = {
+        "basis": ("source", "reviewer", "inference", "mixed", "unknown"),
+        "accuracy": ("consistent", "contradicted", "unknown"),
+        "coverage": ("full", "partial", "absent"),
+        "attribution": ("clear", "confused", "unknown"),
+    }
+    require(isinstance(review, dict) and set(review) == set(fields), "Missing diagnostic dimension")
+    for key, allowed in fields.items():
+        require(review[key] in allowed, f"Invalid dimension {key}")
+    return [key + "=" + review[key] for key in fields]
+
+
 def summarize(data):
     cases = data["cases"]
     require(isinstance(cases, dict) and cases and data["runs"], "Empty suite")
@@ -60,6 +113,8 @@ def summarize(data):
     for name, run in data["runs"].items():
         require(text(name) and set(run["cases"]) == set(cases), f"Case mismatch: {name}")
         counts, details = Counter(), {}
+        locations = Counter()
+        diagnostics = Counter()
         scores = []
         citations = {}
         for key, spec in cases.items():
@@ -86,16 +141,24 @@ def summarize(data):
                 loss, rescued = "unchecked", False
                 if "trace" in grade:
                     loss, rescued = trace(grade["trace"], docs)
-                flag = (rescued or (loss == "supported" and score == 0)
+                location = evidence_location(grade, docs, loss)
+                locations[location] += 1
+                unit = grade.get("unit_text")
+                echo = bool(text(unit) and grade.get("trace", {}).get("wiki", {}).get("quote") == unit)
+                flags = dimensions(grade)
+                diagnostics.update(flags)
+                flag = ("accuracy=contradicted" in flags or "attribution=confused" in flags
+                        or ("coverage=full" in flags and score == 0) or echo or rescued or (loss == "supported" and score == 0)
                         or (score == 1 and loss in FAILURES) or bool(grade.get("dispute")))
                 counts[loss] += 1
                 counts["rescued"] += int(rescued)
                 counts["review"] += int(flag)
                 details[key].append(dict(grade, criterion=criterion, first_loss=loss,
+                                         evidence_location=location, verbatim_unit=echo,
                                          rescued=rescued, review=flag))
         result["runs"][name] = dict(points=scores.count(1), judged=len(scores)-scores.count(None),
                                     total=len(scores), counts=dict(counts), details=details, citations=citations,
-                                    usage=run.get("usage"), config=run.get("config"))
+                                    locations=dict(locations), diagnostics=dict(diagnostics), usage=run.get("usage"), config=run.get("config"))
     for key, spec in cases.items():
         for i, criterion in enumerate(spec["criteria"]):
             marks = {v: r["details"][key][i]["score"] for v, r in result["runs"].items()}
@@ -114,12 +177,18 @@ def markdown(report):
         cols = [name, run["points"], run["judged"], run["total"]]
         cols += [run["counts"].get(k, 0) for k in (*FAILURES, "supported", "unknown", "unchecked", "rescued", "review")]
         lines.append("|"+"|".join(map(cell, cols))+"|")
+    lines += ["", "### Location of annotated evidence sets", ""]
+    for name, run in report["runs"].items():
+        lines.append("- " + cell(name) + " — " + ", ".join(
+            key + " " + str(count) for key, count in sorted(run["locations"].items())))
     lines += ["", "Rescued and Review overlap the other columns. Unchecked means no trace was supplied.",
               "", "## Differences between runs"]
     for d in report["disagreements"]:
         lines.append(f"- {cell(d['case'])} · {cell(d['criterion'])} · {cell(d['scores'])}")
     for name, run in report["runs"].items():
         lines += ["", "## "+cell(name), "", "Usage · "+cell(run["usage"]), ""]
+        if run.get("diagnostics"):
+            lines += ["Diagnostic dimensions · " + cell(run["diagnostics"]), ""]
         if run["citations"]:
             refs = run["citations"]
             total = sum(r["total"] for r in refs.values())
@@ -133,6 +202,12 @@ def markdown(report):
                 if r["score"] == 1 and not r["review"] and r["first_loss"] in ("supported","unchecked"):
                     continue
                 lines.append(f"- {cell(key)}.{i} · {cell(r['criterion'])} · {r['first_loss']} · {cell(r['reason'])}")
+                if r["evidence_location"] != "unknown":
+                    lines.append("  - Evidence location · " + r["evidence_location"])
+                if r["verbatim_unit"]:
+                    lines.append("  - Review · Wiki quote repeats the extraction unit verbatim")
+                if r.get("dimensions"):
+                    lines.append("  - Dimensions · " + cell(r["dimensions"]))
                 if r.get("dispute"):
                     lines.append("  - Review · "+cell(r["dispute"]))
     return "\n".join(lines)

@@ -119,6 +119,35 @@ one source ID. Locations can be line ranges, pages, timestamps or sections.
   stable unit IDs across workers. Preserve unresolved and internal relations
   in the review notes. Do not invent aliases or require a link per page.
 
+## Binding synthesis to evidence
+
+For new plans from `candidates` onward, put `explanations` on each source.
+Each row is `[target, finished visible paragraph, [zero-based check indices]]`.
+Use the same targets as checks, including `@source`. Each check belongs to
+exactly one row. Preserve the individual original locations and required
+details. Several checks can point to one self-contained paragraph.
+The helper's `bind_explanations(checks, paragraphs)` returns checks with
+their last field populated from that paragraph. The final quote must be
+present on the correct page. Use visible prose without navigation markup.
+
+Use `preserve` rows of `[checkIndex, label, [required literal strings]]`
+for non-negotiable details such as code identifiers and quantities with units.
+For instance, if checks 0 and 1 concern the same procedure:
+
+```json
+{
+  "explanations": [["storage", "Seal jars before transport unless a vent is required.", [0, 1]]],
+  "preserve": [[1, "vent exception", ["unless a vent is required"]]]
+}
+```
+
+Set these requirements from the source before writing. Protect complete
+values with signs and units, including the original minus character. Use
+whole dates and identifiers. Separate comma-delimited numbers with spaces
+to distinguish a list from a decimal or thousands separator. Literal checks cannot verify
+meaning. Check polarity, causal direction, dates and scope yourself. Legacy
+plans without the optional extension remain readable.
+
 ## Commands in order
 
 1. `python3 "$helper" catalog "$plan"` reads units and existing concepts.
@@ -154,3 +183,16 @@ layouts, alternative syntax or a missing runtime, perform the same checks and
 edits using the local conventions. Never bypass a reported content error.
 Literal checks validate placement. Judge meaning, factual support, scope,
 direction, category fit and preservation of existing claims separately.
+
+## Companion review
+
+Experimental F is disabled by default. Only on explicit request run
+`python3 companions.py --experimental-f input.json` with `blocks` mapping stable passage IDs
+to heading and paragraph separated by a newline, and `sources` mapping IDs
+to lists of verified source identifiers. Omit unverified entries from sources.
+Use clean text without locator metadata. Optional `limit` defaults to three
+proposals per passage. The offline English heuristics produce candidate
+targets, role pairs and a shared source. Inspect original passages before
+publishing a connection. Reject mere vocabulary overlap and record accepted
+connections in prose using the local schema. In a frozen experiment keep
+proposals outside the wiki as search leads and report them separately.
